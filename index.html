@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Lock-in — особистий трекер звичок українською: три щоденні якорі (сон, навчання, тренування), журнал сну й самопочуття, список доручень і мотиваційні цитати. Темний інтерфейс з червоним акцентом, серія днів поспіль і нагорода після виконаного. Схоже на habit tracker або щоденник дисципліни.">
 <meta name="theme-color" content="#0e0e10">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="lockin-192.png">
+<link rel="apple-touch-icon" href="lockin-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -314,7 +314,7 @@ $('#file').addEventListener('change',e=>{
 // таймер і нагадування
 async function notify(title,body){
  if(!('Notification' in window)||Notification.permission!=='granted')return;
- try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',vibrate:[100,50,100]});else new Notification(title,{body})}catch(e){}
+ try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)reg.showNotification(title,{body,icon:'lockin-192.png',badge:'lockin-192.png',vibrate:[100,50,100]});else new Notification(title,{body})}catch(e){}
 }
 function tick(){
  const k=dkey();
