@@ -131,10 +131,10 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='1.3',NEWS='Таймер з паузою і вибором часу, калістеніка зранку.';
-const def={settings:{sleep:'00:30',study:20,train:[1,3,5],taskRemind:60,bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:15,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
+const KEY='lockin.v1',VER='1.4',NEWS='Підйом о 05:40: зарядка 10 хв, час на душ і сніданок. Сон о 22:30.';
+const def={settings:{sleep:'22:30',study:20,train:[1,3,5],taskRemind:60,bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
-try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus)}catch(e){S=structuredClone(def)}
+try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}}catch(e){S=structuredClone(def)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти: замало місця')}};
 
 // день починається о 05:00 — натиснутий о 00:30 "сон" рахується за попередній день
@@ -151,14 +151,14 @@ function morningCard(){
  const now=new Date(),nm=now.getHours()*60+now.getMinutes(),p=busPlan();
  const todayBus=b.days.includes(now.getDay())&&nm<p.bus+20&&nm>=p.wake-120;
  if(todayBus){
-  const steps=[[p.wake,'Встати',b.cal?'Ноги на підлогу. Склянка води, 5 хв прокинутись.':'Одразу ноги на підлогу.'],...(b.cal?[[p.cal,'Калістеніка',b.cal+' хв: віджимання, присідання, підтягування, прес. По колу, скільки встигнеш.','cal']]:[]),[p.prep,'Вмитися й одягнутися',b.prep+' хв'],[p.eat,'Чай і сніданок',b.eat+' хв спокійно, без поспіху'],[p.leave-5,'Взуватись','5 хвилин до виходу'],[p.leave,'Виходити','Йти '+b.walk+' хв, ще '+b.buf+' хв запасу'],[p.bus,'Автобус','']];
+  const steps=[[p.wake,'Встати',b.cal?'Ноги на підлогу. Склянка води, 5 хв прокинутись.':'Одразу ноги на підлогу.'],...(b.cal?[[p.cal,'Зарядка',b.cal+' хв: по підходу 10 разів — віджимання, присідання, турнік, прес.','cal']]:[]),[p.prep,'Вмитися або швидкий душ, одягнутися',b.prep+' хв'],[p.eat,'Чай і сніданок',b.eat+' хв спокійно, без поспіху'],[p.leave-5,'Взуватись','5 хвилин до виходу'],[p.leave,'Виходити','Йти '+b.walk+' хв, ще '+b.buf+' хв запасу'],[p.bus,'Автобус','']];
   const next=steps.find(x=>x[0]>nm),left=next?next[0]-nm:0;
   return `<div class="card morning"><div class="mhead"><b>Ранок</b>${next?`<span>${esc(next[1])} через <b>${left}</b> хв</span>`:'<span>Автобус уже тут</span>'}</div>
   ${steps.map(x=>`<div class="step ${x[0]<=nm?'past':''} ${next&&x===next?'now':''}"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}${x[3]==='cal'?(day(dkey()).train?'<small style="color:var(--ok)">✓ Зараховано як тренування</small>':'<button data-tog="train" class="primary" style="margin-top:8px">Зробив — зарахувати тренування</button>'):''}</span></div>`).join('')}</div>`;
  }
  const tm=new Date(now);if(nm>=p.bus)tm.setDate(tm.getDate()+1);
  if(!b.days.includes(tm.getDay()))return '';
- return `<div class="card morning"><div class="mhead"><b>${nm>=p.bus?'Завтра':'Сьогодні'} автобус о ${hm(p.bus)}</b></div><p class="note" style="margin:6px 0 0">Один будильник на <b style="color:var(--ink)">${hm(p.wake)}</b>, без повторів. Вийти о ${hm(p.leave)} — і жодної гонки.</p></div>`;
+ return `<div class="card morning"><div class="mhead"><b>${nm>=p.bus?'Завтра':'Сьогодні'} автобус о ${hm(p.bus)}</b></div><p class="note" style="margin:6px 0 0">Один будильник на <b style="color:var(--ink)">${hm(p.wake)}</b>, без повторів. Вийти о ${hm(p.leave)} — і жодної гонки. Щоб виспатись (7+ год), лягай до <b style="color:var(--ink)">${hm(p.wake-420)}</b>.</p></div>`;
 }
 const isTrain=k=>S.settings.train.includes(fromKey(k).getDay());
 const required=k=>['sleep','study'].concat(isTrain(k)?['train']:[]);
@@ -256,9 +256,9 @@ function settings(){
  <h2>Ранок і автобус</h2>
  <div class="card"><label for="bon" style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="bon" style="width:22px;min-height:22px" ${S.settings.bus.on?'checked':''}> Рахувати ранок від автобуса</label>
  <div class="row"><div><label for="btime">Автобус у мене о</label><input type="time" id="btime" value="${esc(S.settings.bus.time)}"></div><div><label for="bwalk">Йти до зупинки, хв</label><input type="number" id="bwalk" min="0" max="120" value="${S.settings.bus.walk}"></div></div>
- <div class="row"><div><label for="bprep">Вмитися й одягнутися, хв</label><input type="number" id="bprep" min="5" max="180" value="${S.settings.bus.prep}"></div><div><label for="beat">Чай і сніданок, хв</label><input type="number" id="beat" min="0" max="120" value="${S.settings.bus.eat}"></div></div>
- <div class="row"><div><label for="bcal">Калістеніка зранку, хв</label><input type="number" id="bcal" min="0" max="90" value="${S.settings.bus.cal}"></div><div><label for="bbuf">Запас, хв</label><input type="number" id="bbuf" min="0" max="60" value="${S.settings.bus.buf}"></div></div>
- <p class="note">0 хв калістеніки — пропустити її.</p>
+ <div class="row"><div><label for="bprep">Вмитися/душ і одягнутися, хв</label><input type="number" id="bprep" min="5" max="180" value="${S.settings.bus.prep}"></div><div><label for="beat">Чай і сніданок, хв</label><input type="number" id="beat" min="0" max="120" value="${S.settings.bus.eat}"></div></div>
+ <div class="row"><div><label for="bcal">Зарядка зранку, хв</label><input type="number" id="bcal" min="0" max="90" value="${S.settings.bus.cal}"></div><div><label for="bbuf">Запас, хв</label><input type="number" id="bbuf" min="0" max="60" value="${S.settings.bus.buf}"></div></div>
+ <p class="note">0 хв зарядки — пропустити її.</p>
  <label>Дні з автобусом</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-bday="${n}" class="${S.settings.bus.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
  <p class="note">Вставати о <b style="color:var(--ink)">${hm(busPlan().wake)}</b>, виходити о ${hm(busPlan().leave)}. Постав у телефоні один будильник на цей час.</p>
  <div class="flex"><button class="primary" id="bset">Зберегти</button></div></div>
@@ -324,7 +324,7 @@ function tick(){
  const diff=target-now,nk='sleep'+k;
  if(diff<=30*60e3&&diff>0&&!S.notified[nk]&&!day(k).sleep){S.notified[nk]=1;save();notify('Через 30 хв — телефон на зарядку','Не біля ліжка. Завтрашній ти скаже дякую.')}
  const B=S.settings.bus;if(B.on&&B.days.includes(now.getDay())){const nm=now.getHours()*60+now.getMinutes(),p=busPlan(),dk=now.toDateString();
-  for(const[t,id,ti,bo]of[[p.wake,'w','Підйом','Ноги на підлогу. Автобус о '+hm(p.bus)+'.'],...(B.cal?[[p.cal,'c','Калістеніка',B.cal+' хв: віджимання, присідання, підтягування, прес.']]:[]),[p.eat,'e','Чай і сніданок','Час поїсти. Встигаєш спокійно.'],[p.leave-5,'s','Взувайся','Виходиш через 5 хвилин.'],[p.leave,'l','Виходь зараз','Встигаєш спокійно, без бігу.']])if(nm===t&&!S.notified[dk+id]){S.notified[dk+id]=1;save();notify(ti,bo)}
+  for(const[t,id,ti,bo]of[[p.wake,'w','Підйом','Ноги на підлогу. Автобус о '+hm(p.bus)+'.'],...(B.cal?[[p.cal,'c','Зарядка',B.cal+' хв: віджимання, присідання, турнік, прес.']]:[]),[p.eat,'e','Чай і сніданок','Час поїсти. Встигаєш спокійно.'],[p.leave-5,'s','Взувайся','Виходиш через 5 хвилин.'],[p.leave,'l','Виходь зараз','Встигаєш спокійно, без бігу.']])if(nm===t&&!S.notified[dk+id]){S.notified[dk+id]=1;save();notify(ti,bo)}
   if(tab==='today'&&now.getSeconds()===0)render()}
  for(const t of S.tasks)if(!t.done&&!t.reminded&&Date.now()-t.created>S.settings.taskRemind*60e3){t.reminded=1;save();notify('Не забудь: '+t.text,t.from?'Доручив: '+t.from:'Ти записав це раніше')}
 }
