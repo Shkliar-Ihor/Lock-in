@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lock-in</title>
+<meta name="claude:search" content="Lock-in — особистий трекер звичок українською: три щоденні якорі (сон, навчання, тренування), журнал сну й самопочуття, список доручень і мотиваційні цитати. Темний інтерфейс з червоним акцентом, серія днів поспіль і нагорода після виконаного. Схоже на habit tracker або щоденник дисципліни.">
+<meta name="theme-color" content="#0e0e10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e10;--card:#18181c;--line:#2a2a30;--ink:#f2efe9;--dim:#9a9690;--red:#e5262b;--ok:#3ccf6e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+h1,h2,.big{font-family:Oswald,Impact,sans-serif;letter-spacing:.5px;line-height:1.05;margin:0}
+h1{font-size:38px;text-transform:uppercase}
+h2{font-size:22px;margin:26px 0 10px}
+main{max-width:640px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+header h1 span{color:var(--red)}
+.date{color:var(--dim);font-size:14px}
+.streak{text-align:right}.streak .big{font-size:40px;color:var(--red)}.streak small{display:block;color:var(--dim);font-size:13px}
+.hero{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#2a0b0c,#0e0e10 70%);min-height:210px;display:flex;align-items:flex-end;padding:20px;border:1px solid var(--line)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#000d,#0000 65%)}
+.hero blockquote{position:relative;z-index:1;margin:0;font:700 26px/1.15 Oswald,Impact,sans-serif;text-transform:uppercase}
+.hero cite{display:block;margin-top:8px;font:400 14px Inter,sans-serif;color:#ddd;text-transform:none}
+.hero button{position:absolute;top:10px;right:10px;z-index:2;background:#0008;border:0;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px}
+.anchor{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.anchor.done{border-color:var(--ok)}
+.anchor .ic{width:52px;height:52px;border-radius:14px;background:#24242a;display:grid;place-items:center}
+.anchor.done .ic{background:var(--ok);color:#06210f}
+.anchor b{display:block;font-size:17px}.anchor span{color:var(--dim);font-size:14px}
+.anchor.off{opacity:.45}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:#24242a;color:var(--ink);cursor:pointer}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.okb{background:var(--ok);border-color:var(--ok);color:#06210f}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.reward{border-radius:16px;padding:16px;margin-top:14px;border:2px dashed var(--line);display:flex;gap:14px;align-items:center}
+.reward.on{border:2px solid var(--ok);background:#0f2a18}
+.reward .big{font-size:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
+input,textarea,select{width:100%;font:16px Inter,sans-serif;background:#0e0e10;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.moods{display:flex;gap:8px}.moods button{flex:1;padding:10px 0}.moods button.sel{background:var(--red);border-color:var(--red);color:#fff}
+.timer{font:700 56px Oswald,Impact,sans-serif;text-align:center;margin:6px 0}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task .chk{width:44px;height:44px;padding:0;border-radius:50%}
+.task.done .t{text-decoration:line-through;color:var(--dim)}
+.task small{display:block;color:var(--dim);font-size:13px}
+.task.late small{color:var(--red)}
+.task .del{background:none;border:0;color:var(--dim);padding:0 6px}
+.entry{border-left:3px solid var(--red);padding:4px 0 4px 12px;margin:14px 0}
+.entry .d{font:700 16px Oswald,sans-serif;text-transform:uppercase}
+.entry .m{color:var(--dim);font-size:14px}
+.entry p{margin:4px 0 0;white-space:pre-wrap}
+.bars{display:flex;gap:4px;align-items:flex-end;height:120px;margin-top:8px}
+.bars div{flex:1;background:var(--red);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.bars div.good{background:var(--ok)}
+.axis{display:flex;gap:4px;font-size:11px;color:var(--dim)}.axis span{flex:1;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stats .big{font-size:30px}.stats small{color:var(--dim);font-size:13px}
+.days{display:flex;gap:6px;flex-wrap:wrap}.days button{flex:1;min-width:40px;padding:8px 0}.days button.sel{background:var(--red);border-color:var(--red);color:#fff}
+.note{color:var(--dim);font-size:14px}
+.imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.imgs div{position:relative}.imgs img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}
+.imgs button{position:absolute;top:2px;right:2px;min-height:0;padding:2px 7px;font-size:12px;background:#000a;border:0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e0e10f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(8px)}
+nav button{flex:1;border:0;background:none;border-radius:0;font-size:12px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px}
+nav button.on{color:var(--ink)}nav button.on svg{color:var(--red)}
+nav .badge{background:var(--red);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:2px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.flex{display:flex;gap:10px;flex-wrap:wrap}
+.hidden{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept="image/*" class="hidden">
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={
+ moon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>',
+ book:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
+ dumb:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></svg>',
+ home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z"/></svg>',
+ log:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+ task:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg>',
+ gear:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+ game:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15.5 11.5h.01M18 13.5h.01"/></svg>'
+};
+const QUOTES=[
+ ['Ніхто не прийде тебе рятувати.','Девід Гоггінс'],
+ ['Stay hard.','Девід Гоггінс'],
+ ['Не хочеш — і все одно робиш. Саме тоді ти ростеш.',''],
+ ['Мотивація приходить і йде. Звичка лишається.',''],
+ ['20 хвилин сьогодні важать більше, ніж ніч перед дедлайном.',''],
+ ['Ти не відстаєш. Ти просто ще не почав. Почни зараз.',''],
+ ['Важкий день — теж день у серії. Не рви ланцюг.',''],
+ ['Ти вже робив це місяць поспіль. Зробиш знову.',''],
+ ['Меч важкий. Тому й тренуйся.',''],
+ ['Сон — це не лінь. Це зброя.',''],
+ ['Один крок. Потім ще один. Більше нічого не треба.',''],
+ ['Запиши — і голова вільна для справ.',''],
+ ['Дисципліна — це пам\'ятати, чого ти хочеш насправді.',''],
+ ['Сьогоднішній ти будує завтрашнього тебе.','']
+];
+const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const KEY='lockin.v1';
+const def={settings:{sleep:'00:30',study:20,train:[1,3,5],taskRemind:60},days:{},tasks:[],images:[],timer:null,notified:{}};
+let S;
+try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings)}catch(e){S=structuredClone(def)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти: замало місця')}};
+
+// день починається о 05:00 — натиснутий о 00:30 "сон" рахується за попередній день
+const dkey=(d=new Date())=>{const x=new Date(d.getTime()-5*3600e3);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const shift=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return dkey(new Date(d.getTime()+5*3600e3))};
+const day=k=>S.days[k]||(S.days[k]={});
+const isTrain=k=>S.settings.train.includes(fromKey(k).getDay());
+const required=k=>['sleep','study'].concat(isTrain(k)?['train']:[]);
+const complete=k=>{const d=S.days[k]||{};return required(k).every(a=>d[a])};
+const fmtDate=k=>{const d=fromKey(k);return WD[d.getDay()]+', '+d.getDate()+' '+MONTHS[d.getMonth()]};
+function streak(){let k=dkey(),n=0;if(!complete(k))k=shift(k,-1);while(complete(k)){n++;k=shift(k,-1)}return n}
+function best(){const ks=Object.keys(S.days).sort();let b=0,c=0,prev=null;for(const k of ks){if(complete(k)){c=(prev&&shift(prev,1)===k)?c+1:1;b=Math.max(b,c);prev=k}else{c=0;prev=null}}return b}
+function sleepHours(d){if(!d||!d.bed||!d.wake)return null;const[a,b]=d.bed.split(':').map(Number),[c,e]=d.wake.split(':').map(Number);let m=(c*60+e)-(a*60+b);if(m<=0)m+=1440;return m/60}
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2200)}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+
+let tab=location.hash.slice(1)||'today';
+const TABS=[['today','Сьогодні','home'],['log','Журнал','log'],['tasks','Доручення','task'],['set','Налаштування','gear']];
+let qi=Math.floor(Math.random()*QUOTES.length),ii=Math.floor(Math.random()*1000);
+
+function render(){
+ const open=S.tasks.filter(t=>!t.done).length;
+ $('#nav').innerHTML=TABS.map(([id,l,ic])=>`<button data-tab="${id}" class="${tab===id?'on':''}">${ICON[ic]}<span>${l}${id==='tasks'&&open?`<span class="badge">${open}</span>`:''}</span></button>`).join('');
+ $('#app').innerHTML={today,log,tasks,set:settings}[tab]();
+}
+
+function today(){
+ const k=dkey(),d=day(k),y=S.days[shift(k,-1)]||{},q=QUOTES[qi%QUOTES.length],img=S.images.length?S.images[ii%S.images.length]:null;
+ const st=streak(),tr=isTrain(k);
+ const running=S.timer&&S.timer.k===k;
+ const left=running?Math.max(0,S.timer.end-Date.now()):S.settings.study*60e3;
+ const mm=String(Math.floor(left/60e3)).padStart(2,'0'),ss=String(Math.floor(left%60e3/1e3)).padStart(2,'0');
+ const A=[
+  ['sleep','moon','Сон',`Телефон на зарядку о ${S.settings.sleep}, не біля ліжка`,true],
+  ['study','book','Навчання',`${S.settings.study} хвилин без телефону`,true],
+  ['train','dumb','Тренування',tr?'Сьогодні день тренування':'Сьогодні відпочинок',tr]
+ ];
+ const unlocked=d.study&&(!tr||d.train);
+ const need=[];if(!d.study)need.push('навчання');if(tr&&!d.train)need.push('тренування');
+ return `<header><div><h1>Lock<span>-</span>in</h1><div class="date">${fmtDate(k)}</div></div>
+ <div class="streak"><div class="big">${st}</div><small>${st===1?'день':st>=2&&st<=4?'дні':'днів'} поспіль</small></div></header>
+ <div class="hero">${img?`<img src="${img}" alt="">`:''}<blockquote>${esc(q[0])}${q[1]?`<cite>— ${esc(q[1])}</cite>`:''}</blockquote><button id="nextq">Інша</button></div>
+ <h2>Якорі дня</h2>
+ ${A.map(([id,ic,t,s,on])=>`<div class="anchor ${d[id]?'done':''} ${on?'':'off'}"><div class="ic">${ICON[ic]}</div><div><b>${t}</b><span>${s}</span></div>${on?`<button data-tog="${id}" class="${d[id]?'':'primary'}">${d[id]?'Скасувати':'Зробив'}</button>`:''}</div>`).join('')}
+ ${!d.study?`<div class="card"><div class="timer" id="timer">${mm}:${ss}</div><div class="flex">${running?'<button id="tstop" style="flex:1">Зупинити</button>':'<button id="tstart" class="primary" style="flex:1">Старт навчання</button>'}</div><p class="note">Таймер сам позначить навчання, коли час вийде.</p></div>`:''}
+ <div class="reward ${unlocked?'on':''}">${ICON.game}<div><div class="big">${unlocked?'Гра розблокована':'Гра заблокована'}</div><div class="note">${unlocked?'Заслужив. Грай без почуття провини.':'Ще треба: '+need.join(', ')}</div></div></div>
+ <h2>Журнал дня</h2>
+ ${journalForm(k)}`;
+}
+
+function journalForm(k){
+ const d=day(k);
+ return `<div class="card"><div class="row"><div><label for="bed">Ліг спати</label><input type="time" id="bed" value="${esc(d.bed||'')}"></div><div><label for="wake">Встав</label><input type="time" id="wake" value="${esc(d.wake||'')}"></div></div>
+ <label>Самопочуття і ясність голови</label><div class="moods">${[1,2,3,4,5].map(n=>`<button data-mood="${n}" class="${d.mood===n?'sel':''}">${n}</button>`).join('')}</div>
+ <label for="note">Що я сьогодні зробив</label><textarea id="note" placeholder="Три рядки. Навіть малі перемоги.">${esc(d.note||'')}</textarea>
+ <div class="flex" style="margin-top:10px"><button class="primary" id="savej">Зберегти</button></div></div>`;
+}
+
+function log(){
+ const k=dkey(),last=[];for(let i=13;i>=0;i--)last.push(shift(k,-i));
+ const hrs=last.map(x=>sleepHours(S.days[x]));
+ const valid=hrs.filter(h=>h!=null),avg=valid.length?(valid.reduce((a,b)=>a+b,0)/valid.length):null;
+ const moods=last.map(x=>(S.days[x]||{}).mood).filter(Boolean);
+ const good=last.filter((x,i)=>hrs[i]>=7&&(S.days[x]||{}).mood).map(x=>S.days[x].mood),bad=last.filter((x,i)=>hrs[i]!=null&&hrs[i]<7&&(S.days[x]||{}).mood).map(x=>S.days[x].mood);
+ const av=a=>a.length?(a.reduce((p,c)=>p+c,0)/a.length).toFixed(1):'—';
+ const entries=Object.keys(S.days).sort().reverse().filter(x=>{const d=S.days[x];return d.note||d.bed||d.mood});
+ return `<header><div><h1>Журнал</h1><div class="date">Гортай, коли сили волі нема</div></div></header>
+ <div class="stats"><div><div class="big">${streak()}</div><small>серія зараз</small></div><div><div class="big">${best()}</div><small>найкраща серія</small></div><div><div class="big">${avg?avg.toFixed(1):'—'}</div><small>год сну, 14 днів</small></div></div>
+ <h2>Сон за 14 днів</h2>
+ <div class="card"><div class="bars">${hrs.map(h=>`<div class="${h>=7?'good':''}" style="height:${h?Math.min(100,h/10*100):0}%" title="${h?h.toFixed(1)+' год':'немає даних'}"></div>`).join('')}</div>
+ <div class="axis">${last.map(x=>`<span>${fromKey(x).getDate()}</span>`).join('')}</div>
+ <p class="note">Зелене — 7+ годин. Самопочуття після 7+ год сну: <b>${av(good)}</b>, після менше 7: <b>${av(bad)}</b> (з 5).</p></div>
+ <h2>Записи</h2>
+ ${entries.length?entries.map(x=>{const d=S.days[x],h=sleepHours(d),done=required(x).filter(a=>d[a]).length;return `<div class="entry"><div class="d">${fmtDate(x)}</div><div class="m">${h?'Сон '+h.toFixed(1)+' год · ':''}${d.mood?'Самопочуття '+d.mood+'/5 · ':''}Якорі ${done}/${required(x).length}</div>${d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="note">Тут з\'являться твої дні. Почни з першого запису на вкладці «Сьогодні».</p>'}`;
+}
+
+function tasks(){
+ const now=Date.now(),list=[...S.tasks].sort((a,b)=>(a.done-b.done)||(b.created-a.created));
+ const ago=t=>{const m=Math.round((now-t)/60e3);return m<1?'щойно':m<60?m+' хв тому':Math.round(m/60)+' год тому'};
+ return `<header><div><h1>Доручення</h1><div class="date">Сказали — одразу записав. При людині.</div></div></header>
+ <form class="card" id="tform"><label for="ttext">Що зробити</label><input id="ttext" autocomplete="off" placeholder="Передати Олені, щоб перетелефонувала">
+ <label for="tfrom">Хто доручив (необов'язково)</label><input id="tfrom" autocomplete="off" placeholder="Керівник">
+ <div class="flex" style="margin-top:12px"><button class="primary" style="flex:1">Записати</button></div></form>
+ <div class="card">${list.length?list.map(t=>`<div class="task ${t.done?'done':''} ${!t.done&&now-t.created>S.settings.taskRemind*60e3?'late':''}"><button class="chk ${t.done?'okb':''}" data-done="${t.id}" aria-label="Виконано">${t.done?'✓':''}</button><div><div class="t">${esc(t.text)}</div><small>${t.from?esc(t.from)+' · ':''}${ago(t.created)}</small></div><button class="del" data-del="${t.id}" aria-label="Видалити">✕</button></div>`).join(''):'<p class="note">Порожньо. Наступне доручення — сюди.</p>'}</div>
+ ${S.tasks.some(t=>t.done)?'<button id="clr">Прибрати виконані</button>':''}`;
+}
+
+function settings(){
+ const perm=('Notification' in window)?Notification.permission:'unsupported';
+ return `<header><div><h1>Налаштування</h1></div></header>
+ <div class="card"><label for="ssleep">Телефон на зарядку о</label><input type="time" id="ssleep" value="${esc(S.settings.sleep)}">
+ <label for="sstudy">Навчання, хвилин на день</label><input type="number" id="sstudy" min="5" max="180" value="${S.settings.study}">
+ <label>Дні тренувань</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-day="${n}" class="${S.settings.train.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
+ <label for="srem">Нагадати про доручення через, хв</label><input type="number" id="srem" min="5" max="600" value="${S.settings.taskRemind}">
+ <div class="flex" style="margin-top:12px"><button class="primary" id="sset">Зберегти</button></div></div>
+ <h2>Нагадування</h2>
+ <div class="card"><p class="note" style="margin-top:0">Застосунок нагадає за 30 хв до сну і про невиконані доручення. Працює надійно, поки застосунок відкритий або нещодавно згорнутий. Для сну постав ще й будильник у телефоні на ${esc(S.settings.sleep)} — так напевно.</p>
+ ${perm==='granted'?'<p>Сповіщення увімкнені.</p>':perm==='unsupported'?'<p class="note">Цей браузер не підтримує сповіщення.</p>':'<button class="primary" id="nperm">Увімкнути сповіщення</button>'}</div>
+ <h2>Мотиваційні картинки</h2>
+ <div class="card"><p class="note" style="margin-top:0">Додай свої: Гоггінс, Гатс, що завгодно. Вони показуються за цитатами на головній. До 8 штук.</p>
+ <button id="addimg">Додати картинку</button>
+ <div class="imgs">${S.images.map((s,i)=>`<div><img src="${s}" alt=""><button data-rmimg="${i}" aria-label="Видалити">✕</button></div>`).join('')}</div></div>
+ <h2>Резервна копія</h2>
+ <div class="card"><p class="note" style="margin-top:0">Дані зберігаються тільки на цьому телефоні. Скопіюй копію і збережи в нотатках, щоб не втратити.</p>
+ <div class="flex"><button id="exp">Скопіювати копію</button><button id="impb">Відновити з копії</button></div>
+ <textarea id="imp" class="hidden" placeholder="Встав сюди скопійований текст" style="margin-top:10px"></textarea>
+ <button id="impgo" class="hidden primary" style="margin-top:10px">Відновити</button></div>`;
+}
+
+// дії
+function addTask(){const t=$('#ttext').value.trim();if(!t)return;S.tasks.push({id:Date.now().toString(36),text:t,from:$('#tfrom').value.trim(),created:Date.now(),done:false});save();buzz();toast('Записано. Голова вільна.');render();$('#ttext').focus()}
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='tform')addTask()});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const k=dkey();
+ if(b.dataset.tab){tab=b.dataset.tab;location.hash=tab;render();scrollTo(0,0);return}
+ if(b.dataset.tog){const d=day(k),a=b.dataset.tog;d[a]=!d[a];if(a==='sleep'&&d.sleep&&!d.bed){const n=new Date();d.bedGuess=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}save();buzz();if(d[a])toast(complete(k)?'Усі якорі на місці. Lock-in.':'Зараховано');render();return}
+ if(b.id==='nextq'){qi++;ii++;render();return}
+ if(b.id==='tstart'){S.timer={k,end:Date.now()+S.settings.study*60e3};save();render();return}
+ if(b.id==='tstop'){S.timer=null;save();render();return}
+ if(b.dataset.mood){const d=day(k);d.mood=+b.dataset.mood;save();document.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('sel',x===b));return}
+ if(b.id==='savej'){const d=day(k);d.bed=$('#bed').value;d.wake=$('#wake').value;d.note=$('#note').value;save();buzz();toast('Збережено в журнал');return}
+ if(b.dataset.done){const t=S.tasks.find(x=>x.id===b.dataset.done);t.done=!t.done;save();buzz();render();return}
+ if(b.dataset.del){S.tasks=S.tasks.filter(x=>x.id!==b.dataset.del);save();render();return}
+ if(b.id==='clr'){S.tasks=S.tasks.filter(x=>!x.done);save();render();return}
+ if(b.dataset.day){const n=+b.dataset.day;S.settings.train=S.settings.train.includes(n)?S.settings.train.filter(x=>x!==n):[...S.settings.train,n];save();render();return}
+ if(b.id==='sset'){S.settings.sleep=$('#ssleep').value||'00:30';S.settings.study=Math.max(5,+$('#sstudy').value||20);S.settings.taskRemind=Math.max(5,+$('#srem').value||60);save();toast('Збережено');render();return}
+ if(b.id==='nperm'){try{await Notification.requestPermission()}catch(e){}render();return}
+ if(b.id==='addimg'){if(S.images.length>=8)return toast('Максимум 8 картинок');$('#file').click();return}
+ if(b.dataset.rmimg){S.images.splice(+b.dataset.rmimg,1);save();render();return}
+ if(b.id==='exp'){try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Скопійовано. Встав у нотатки.')}catch(e){$('#imp').classList.remove('hidden');$('#imp').value=JSON.stringify(S);$('#imp').select();toast('Виділи і скопіюй текст')}return}
+ if(b.id==='impb'){$('#imp').classList.remove('hidden');$('#impgo').classList.remove('hidden');$('#imp').value='';$('#imp').focus();return}
+ if(b.id==='impgo'){try{const o=JSON.parse($('#imp').value);if(!o.days)throw 0;S=Object.assign(structuredClone(def),o);save();toast('Відновлено');render()}catch(e){toast('Це не схоже на копію Lock-in')}return}
+});
+$('#file').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.images.push(c.toDataURL('image/jpeg',.75));ii=S.images.length-1;save();toast('Додано');render()};im.src=r.result};
+ r.readAsDataURL(f);e.target.value='';
+});
+
+// таймер і нагадування
+async function notify(title,body){
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',vibrate:[100,50,100]});else new Notification(title,{body})}catch(e){}
+}
+function tick(){
+ const k=dkey();
+ if(S.timer){if(Date.now()>=S.timer.end){day(S.timer.k).study=true;S.timer=null;save();buzz();notify('Навчання зараховано','Мінус одна відмовка. Так тримати.');toast('Навчання зараховано!');if(tab==='today')render()}else if(tab==='today'){const el=$('#timer');if(el){const l=S.timer.end-Date.now();el.textContent=String(Math.floor(l/60e3)).padStart(2,'0')+':'+String(Math.floor(l%60e3/1e3)).padStart(2,'0')}}}
+ const [h,m]=S.settings.sleep.split(':').map(Number),now=new Date(),target=new Date(now);target.setHours(h,m,0,0);
+ if(target-now>12*3600e3)target.setDate(target.getDate()-1);if(now-target>12*3600e3)target.setDate(target.getDate()+1);
+ const diff=target-now,nk='sleep'+k;
+ if(diff<=30*60e3&&diff>0&&!S.notified[nk]&&!day(k).sleep){S.notified[nk]=1;save();notify('Через 30 хв — телефон на зарядку','Не біля ліжка. Завтрашній ти скаже дякую.')}
+ for(const t of S.tasks)if(!t.done&&!t.reminded&&Date.now()-t.created>S.settings.taskRemind*60e3){t.reminded=1;save();notify('Не забудь: '+t.text,t.from?'Доручив: '+t.from:'Ти записав це раніше')}
+}
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render()}});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab){tab=t;render()}});
+if(!TABS.some(x=>x[0]===tab))tab='today';
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
