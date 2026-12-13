@@ -3,7 +3,7 @@
 Особистий трекер дисципліни українською: сон, навчання, тренування, журнал і доручення.
 
 ## Встановлення на телефон
-1. Відкрий https://shkliar-ihor.github.io/lock-in/ у Chrome (Android) або Safari (iPhone).
+1. Відкрий https://shkliar-ihor.github.io/Lock-in/ у Chrome (Android) або Safari (iPhone).
 2. Меню → «Додати на головний екран».
 
 ## Що вміє
