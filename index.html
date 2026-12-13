@@ -35,6 +35,28 @@ header h1 span{color:var(--red)}
 .hero button{position:absolute;top:10px;right:10px;z-index:2;background:#0008;border:0;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px}
 .morning{border-color:var(--red);margin-top:14px}.mhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.mhead b{font:700 20px Oswald,sans-serif;text-transform:uppercase}.mhead span{color:var(--dim)}.mhead span b{color:var(--red);font-size:24px}
 .step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}.step .tm{font:700 20px Oswald,sans-serif}.step small{display:block;color:var(--dim);font-size:13px}.step.past{opacity:.4}.step.now .tm,.step.now b{color:var(--red)}
+.wnav{display:flex;align-items:center;justify-content:space-between;gap:8px}.wnav span{font-weight:600}.wnav button{min-width:48px;font-size:22px;padding:0}
+.dlist{margin-top:12px}.drow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;border-radius:14px;border:1px solid var(--line)}
+.drow .dd{font:700 26px Oswald,sans-serif;text-align:center}.drow b{display:block;font-size:16px}.drow small{color:var(--dim);font-weight:400}.drow em{color:var(--ok);font-style:normal}
+.drow.tr{background:#2a0d0f;border-color:var(--red)}.drow.tr .dd{color:var(--red)}.drow.rest{background:#17171b;color:var(--dim);padding:6px 14px}.drow.rest .dd{font-size:20px}
+.drow.today{box-shadow:inset 4px 0 0 var(--ink)}.drow .arr{font-size:20px;color:var(--dim)}.drow.open{border-bottom-left-radius:4px;border-bottom-right-radius:4px}
+.dbody{margin:-4px 0 14px;padding:12px 0 0}
+.addset .f{flex:1;margin:0;color:var(--dim)}.addset .f small{display:block;font-size:12px;margin-bottom:2px}.addset button{align-self:flex-end}
+.week{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:4px;align-items:center}.week>button{min-height:56px;padding:0;font-size:24px;background:none;border:0}
+.wds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 0;min-height:64px;border-radius:12px}
+.wd small{font-size:11px;opacity:.85}.wd b{font:700 20px Oswald,sans-serif}.wd i{font-style:normal;font-size:12px;height:14px;line-height:14px;color:var(--ok)}
+.wd.tr{background:#3a0e10;border-color:var(--red);color:#fff}.wd.rest{background:#1d1d22;color:var(--dim)}
+.wd.sel{outline:3px solid var(--ink);outline-offset:1px}.wd.today b{text-decoration:underline;text-underline-offset:3px}
+.thisweek{margin-top:8px;width:100%}
+.ex .exh{display:flex;justify-content:space-between;align-items:center;gap:8px}.ex .exh b{font-size:17px}.ex .del{background:none;border:0;color:var(--dim)}
+.sets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.set{background:#24242a;border-radius:10px;padding:6px 4px 6px 10px;font-weight:600;display:flex;align-items:center;gap:2px}
+.set button{min-height:30px;padding:0 8px;background:none;border:0;color:var(--dim)}
+.addset{display:flex;gap:8px;align-items:center}.addset input{flex:1}.addset select{flex:1}.addset span{color:var(--dim)}
+.pstat{display:flex;gap:24px;margin:12px 0 6px}.pstat .big{font-size:30px}.pstat small{color:var(--dim);font-size:13px}
+.chart{width:100%;height:auto;display:block;overflow:visible}.chart text{fill:var(--ink);font:600 11px Inter,sans-serif}.chart .ax{fill:var(--dim);font-weight:400}
+.gymlink{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin-top:14px;text-align:left;padding:12px 14px;border-color:var(--red);background:#2a0d0f}
+.gymlink b{display:block;font-size:16px}.gymlink small{color:var(--dim);font-weight:400}.gymlink .arr{font-size:26px;color:var(--red)}
 .anchor{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
 .anchor.done{border-color:var(--ok)}
 .anchor .ic{width:52px;height:52px;border-radius:14px;background:#24242a;display:grid;place-items:center}
@@ -81,7 +103,7 @@ textarea{min-height:90px;resize:vertical}
 .imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.imgs div{position:relative}.imgs img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}
 .imgs button{position:absolute;top:2px;right:2px;min-height:0;padding:2px 7px;font-size:12px;background:#000a;border:0}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e0e10f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(8px)}
-nav button{flex:1;border:0;background:none;border-radius:0;font-size:12px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px}
+nav button{flex:1;border:0;background:none;border-radius:0;font-size:11px;letter-spacing:-.2px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px}
 nav button.on{color:var(--ink)}nav button.on svg{color:var(--red)}
 nav .badge{background:var(--red);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:2px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:90vw;text-align:center;background:var(--ink);color:#000;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
@@ -131,7 +153,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='1.5',NEWS='План ранку тепер видно і ввечері.';
+const KEY='lockin.v1',VER='1.6',NEWS='Нова вкладка «Тренування»: вправи, підходи і графік прогресу.';
 const def={settings:{sleep:'22:30',study:20,train:[1,3,5],taskRemind:60,bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}}catch(e){S=structuredClone(def)}
@@ -173,13 +195,77 @@ let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.
 function buzz(){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
 
 let tab=location.hash.slice(1)||'today';
-const TABS=[['today','Сьогодні','home'],['log','Журнал','log'],['tasks','Доручення','task'],['set','Налаштування','gear']];
+const TABS=[['today','Сьогодні','home'],['gym','Тренування','dumb'],['log','Журнал','log'],['tasks','Доручення','task'],['set','Налаштування','gear']];
+// ===== Тренування
+const DEF_EX=['Жим лежачи','Присідання зі штангою','Станова тяга','Жим стоячи','Тяга штанги в нахилі','Підйом штанги на біцепс','Молотки з гантелями','Французький жим',"Згинання зап'ясть (передпліччя)",'Підтягування','Віджимання на брусах','Віджимання','Прес'];
+function G(){if(!S.gym)S.gym={ex:DEF_EX.slice(),plan:{1:['Жим лежачи','Підйом штанги на біцепс',"Згинання зап'ясть (передпліччя)"],3:[],5:[]},log:{}};return S.gym}
+const ckey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const WDF=['Неділя','Понеділок','Вівторок','Середа','Четвер',"П'ятниця",'Субота'];
+const fmtSet=([w,r])=>w?`${w} кг × ${r}`:`× ${r}`;
+let gWeek=0,gSel=null,gProg=null,gNew=false,gEdit=false;
+function gym(){
+ const g=G(),now=new Date(),tk=ckey(now);
+ const mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)+gWeek*7);
+ const days=[...Array(7)].map((_,i)=>new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i));
+ if(!gSel)gSel=tk;
+ if(!days.some(d=>ckey(d)===gSel&&S.settings.train.includes(d.getDay()))){const t=days.find(d=>S.settings.train.includes(d.getDay()));gSel=ckey(t||days[0])}
+ const sel=days.find(d=>ckey(d)===gSel),wd=sel.getDay(),isT=S.settings.train.includes(wd);
+ const plan=g.plan[wd]||[],log=g.log[gSel]||{};
+ const prev=ex=>{const ks=Object.keys(g.log).filter(k=>k<gSel&&g.log[k][ex]&&g.log[k][ex].length).sort();const k=ks.pop();return k?g.log[k][ex]:null};
+ const strip=days.map(d=>{const k=ckey(d),t=S.settings.train.includes(d.getDay()),done=g.log[k]&&Object.values(g.log[k]).some(a=>a.length);
+  return `<button data-gday="${k}" class="wd ${t?'tr':'rest'} ${k===gSel?'sel':''} ${k===tk?'today':''}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><i>${done?'✓':''}</i></button>`}).join('');
+ const free=g.ex.filter(e=>!plan.includes(e));
+ const body=!isT?`<div class="card"><p class="note" style="margin:0">День відпочинку. Відновлення — теж частина прогресу.</p><p class="note">Дні тренувань міняються в Налаштуваннях.</p></div>`:
+ `${plan.map((ex,i)=>{const sets=log[ex]||[],p=prev(ex);return `<div class="card ex"><div class="exh"><b>${esc(ex)}</b>${gEdit?`<button class="del" data-gdelex="${i}" aria-label="Прибрати вправу">✕</button>`:''}</div>
+  ${p?`<small class="note">Минулого разу: ${p.map(fmtSet).join(', ')}</small>`:''}
+  <div class="sets">${sets.map((s,j)=>`<span class="set">${j+1}. ${fmtSet(s)}<button data-gdelset="${i}|${j}" aria-label="Видалити підхід">✕</button></span>`).join('')}</div>
+  <div class="addset"><label class="f"><small>Вага, кг</small><input type="number" inputmode="decimal" step="0.5" min="0" id="gw${i}" placeholder="0" value="${sets.length?sets[sets.length-1][0]||'':p?p[0][0]||'':''}"></label><label class="f"><small>Повтори</small><input type="number" inputmode="numeric" min="1" id="gr${i}" placeholder="0"></label><button class="primary" data-gaddset="${i}">+ підхід</button></div></div>`}).join('')}
+  ${plan.length?'':'<p class="note">На цей день ще немає вправ. Натисни «Змінити вправи».</p>'}
+  <button id="gedit" style="width:100%;margin-bottom:12px">${gEdit?'Готово':'Змінити вправи на '+WDF[wd].toLowerCase()}</button>
+  ${gEdit?`<div class="card"><label for="gaddsel">Додати вправу на ${WDF[wd].toLowerCase()}</label>
+  <div class="addset"><select id="gaddsel">${free.map(e=>`<option>${esc(e)}</option>`).join('')}<option value="__new">+ Своя вправа…</option></select><button class="primary" id="gadd">Додати</button></div>
+  ${gNew?'<div class="addset" style="margin-top:8px"><input id="gnew" placeholder="Назва вправи" autocomplete="off"><button class="primary" id="gnewok">Зберегти</button></div>':''}</div>`:''}`;
+ // прогрес
+ const withLog=g.ex.filter(e=>Object.values(g.log).some(l=>l[e]&&l[e].length));
+ if(!gProg||!withLog.includes(gProg))gProg=withLog[0]||null;
+ let chart='<p class="note">Запиши перші підходи — тут з\'явиться графік росту.</p>';
+ if(gProg){const pts=Object.keys(g.log).sort().filter(k=>g.log[k][gProg]&&g.log[k][gProg].length).map(k=>{const s=g.log[k][gProg],bw=s.every(x=>!x[0]);const best=s.reduce((a,b)=>bw?(b[1]>a[1]?b:a):(b[0]>a[0]||(b[0]===a[0]&&b[1]>a[1])?b:a));return{k,v:bw?best[1]:best[0],s:best,bw}}).slice(-16);
+  const bw=pts.every(p=>p.bw),vs=pts.map(p=>p.v),mx=Math.max(...vs),mn=Math.min(...vs),W=340,H=190,pl=10,pr=10,pt=26,pb=28;
+  const X=i=>pts.length<2?W/2:pl+i*(W-pl-pr)/(pts.length-1),Y=v=>mx===mn?(pt+(H-pb))/2:H-pb-(v-mn)/(mx-mn)*(H-pt-pb);
+  const first=pts[0],last=pts[pts.length-1],diff=last.v-first.v;
+  chart=`<div class="pstat"><div><div class="big">${last.v}${bw?'':' кг'}</div><small>${bw?'повторів зараз':'зараз · '+last.s[1]+' повт.'}</small></div><div><div class="big" style="color:${diff>0?'var(--ok)':'var(--dim)'}">${diff>0?'+':''}${Math.round(diff*10)/10}${bw?'':' кг'}</div><small>з ${fromKey(first.k).getDate()} ${MONTHS[fromKey(first.k).getMonth()]}</small></div></div>
+  <svg viewBox="0 0 ${W} ${H}" class="chart"><polyline fill="none" stroke="#e5262b" stroke-width="3" points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>
+  ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="#f2efe9"/>${pts.length<=8||i===pts.length-1||i===0?`<text x="${X(i)}" y="${Y(p.v)-10}" text-anchor="middle">${esc(fmtSet(p.s).replace(' кг',''))}</text><text x="${X(i)}" y="${H-8}" text-anchor="middle" class="ax">${fromKey(p.k).getDate()}.${String(fromKey(p.k).getMonth()+1).padStart(2,'0')}</text>`:''}`).join('')}</svg>`}
+ return `<header><div><h1>Тренування</h1><div class="date">${range(days)}</div></div></header>
+ <div class="wnav"><button data-gwk="-1" aria-label="Попередній тиждень">‹</button><span>${gWeek===0?'Цей тиждень':gWeek===-1?'Минулий тиждень':gWeek===1?'Наступний тиждень':range(days)}</span><button data-gwk="1" aria-label="Наступний тиждень">›</button></div>
+ ${gWeek?'<button data-gwk="0" class="thisweek">До поточного тижня</button>':''}
+ <div class="dlist">${days.map(d=>{const k=ckey(d),t=S.settings.train.includes(d.getDay()),n=(g.plan[d.getDay()]||[]).length,done=g.log[k]&&Object.values(g.log[k]).some(a=>a.length),open=k===gSel&&t;
+  return t?`<button data-gday="${k}" class="drow tr ${open?'open':''} ${k===tk?'today':''}"><span class="dd">${d.getDate()}</span><span><b>${WDF[d.getDay()]}</b><small>${n} вправ${done?' · <em>✓ зроблено</em>':''}</small></span><span class="arr">${open?'⌃':'⌄'}</span></button>${open?`<div class="dbody">${body}</div>`:''}`
+  :`<div class="drow rest ${k===tk?'today':''}"><span class="dd">${d.getDate()}</span><span><b>${WDF[d.getDay()]}</b><small>відпочинок</small></span></div>`}).join('')}</div>
+ <h2>Прогрес</h2>
+ <div class="card">${withLog.length?`<select id="gprog">${withLog.map(e=>`<option ${e===gProg?'selected':''}>${esc(e)}</option>`).join('')}</select>`:''}${chart}</div>`;
+}
+const range=d=>`${d[0].getDate()} ${MONTHS[d[0].getMonth()]} — ${d[6].getDate()} ${MONTHS[d[6].getMonth()]}`;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||tab!=='gym')return;const g=G(),wd=fromKey(gSel||ckey(new Date())).getDay(),plan=(g.plan[wd]=g.plan[wd]||[]);
+ if(b.dataset.gwk!==undefined){const n=+b.dataset.gwk;gWeek=n===0?0:gWeek+n;gSel=n===0?ckey(new Date()):null;render();return}
+ if(b.dataset.gday){gSel=gSel===b.dataset.gday?'none':b.dataset.gday;gNew=false;gEdit=false;render();return}
+ if(b.id==='gedit'){gEdit=!gEdit;gNew=false;render();return}
+ if(b.dataset.gaddset!==undefined){const i=+b.dataset.gaddset,w=parseFloat($('#gw'+i).value)||0,r=parseInt($('#gr'+i).value,10);if(!r)return toast('Вкажи кількість повторів');
+  const L=(g.log[gSel]=g.log[gSel]||{});(L[plan[i]]=L[plan[i]]||[]).push([w,r]);if(gSel===ckey(new Date())){day(dkey()).train=true}save();buzz();render();return}
+ if(b.dataset.gdelset){const[i,j]=b.dataset.gdelset.split('|').map(Number),a=g.log[gSel]&&g.log[gSel][plan[i]];if(a){a.splice(j,1);save();render()}return}
+ if(b.dataset.gdelex!==undefined){plan.splice(+b.dataset.gdelex,1);save();render();return}
+ if(b.id==='gadd'){const v=$('#gaddsel').value;if(v==='__new'){gNew=true;render();setTimeout(()=>$('#gnew')&&$('#gnew').focus(),0);return}if(v&&!plan.includes(v)){plan.push(v);save();render()}return}
+ if(b.id==='gnewok'){const v=$('#gnew').value.trim();if(!v)return;if(!g.ex.includes(v))g.ex.push(v);if(!plan.includes(v))plan.push(v);gNew=false;save();toast('Вправу додано');render();return}
+});
+document.addEventListener('change',e=>{if(e.target.id==='gprog'){gProg=e.target.value;render()}});
+
 let qi=Math.floor(Math.random()*QUOTES.length),ii=Math.floor(Math.random()*1000);
 
 function render(){
  const open=S.tasks.filter(t=>!t.done).length;
  $('#nav').innerHTML=TABS.map(([id,l,ic])=>`<button data-tab="${id}" class="${tab===id?'on':''}">${ICON[ic]}<span>${l}${id==='tasks'&&open?`<span class="badge">${open}</span>`:''}</span></button>`).join('');
- $('#app').innerHTML={today,log,tasks,set:settings}[tab]();
+ $('#app').innerHTML={today,gym,log,tasks,set:settings}[tab]();
 }
 
 function today(){
@@ -199,6 +285,7 @@ function today(){
  <div class="streak"><div class="big">${st}</div><small>${st===1?'день':st>=2&&st<=4?'дні':'днів'} поспіль</small></div></header>
  <div class="hero">${img?`<img src="${img}" alt="">`:''}<blockquote>${esc(q[0])}${q[1]?`<cite>— ${esc(q[1])}</cite>`:''}</blockquote><button id="nextq">Інша</button></div>
  ${morningCard()}
+ ${tr?`<button data-tab="gym" class="gymlink">${ICON.dumb}<span><b>Тренування сьогодні</b><small>${(G().plan[new Date().getDay()]||[]).length} вправ · записати підходи</small></span><span class="arr">›</span></button>`:''}
  <h2>Якорі дня</h2>
  ${A.map(([id,ic,t,s,on])=>`<div class="anchor ${d[id]?'done':''} ${on?'':'off'}"><div class="ic">${ICON[ic]}</div><div><b>${t}</b><span>${s}</span></div>${on?`<button data-tog="${id}" class="${d[id]?'':'primary'}">${d[id]?'Скасувати':'Зробив'}</button>`:''}</div>`).join('')}
  ${!d.study?`<div class="card"><div class="timer ${T&&T.paused?'paused':''}" id="timer">${mm}:${ss}</div>
