@@ -160,7 +160,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='1.8',NEWS='Відбій на цей тиждень — 23:30.';
+const KEY='lockin.v1',VER='1.9',NEWS='«Своя вправа» одразу відкриває поле для назви.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}}catch(e){S=structuredClone(def)}
@@ -231,8 +231,8 @@ function gym(){
   ${plan.length?'':'<p class="note">На цей день ще немає вправ. Натисни «Змінити вправи».</p>'}
   <button id="gedit" style="width:100%;margin-bottom:12px">${gEdit?'Готово':'Змінити вправи на '+WDF[wd].toLowerCase()}</button>
   ${gEdit?`<div class="card"><label for="gaddsel">Додати вправу на ${WDF[wd].toLowerCase()}</label>
-  <div class="addset"><select id="gaddsel">${free.map(e=>`<option>${esc(e)}</option>`).join('')}<option value="__new">+ Своя вправа…</option></select><button class="primary" id="gadd">Додати</button></div>
-  ${gNew?'<div class="addset" style="margin-top:8px"><input id="gnew" placeholder="Назва вправи" autocomplete="off"><button class="primary" id="gnewok">Зберегти</button></div>':''}</div>`:''}`;
+  ${gNew?'<div class="addset"><input id="gnew" placeholder="Напиши назву вправи" autocomplete="off" enterkeyhint="done"><button class="primary" id="gnewok">Додати</button></div><button id="gnewx" style="margin-top:8px;width:100%">Скасувати</button>'
+  :`<div class="addset"><select id="gaddsel">${free.map(e=>`<option>${esc(e)}</option>`).join('')}<option value="__new">+ Своя вправа…</option></select><button class="primary" id="gadd">Додати</button></div>`}</div>`:''}`;
  return `<header><div><h1>Тренування</h1><div class="date">${range(days)}</div></div></header>
  <button id="gopen" class="proglink"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="14" width="4.5" height="7" rx="1"/><rect x="9.75" y="9" width="4.5" height="12" rx="1"/><rect x="16.5" y="3" width="4.5" height="18" rx="1"/></svg><span><b>Графік прогресу</b><small>Сила по кожній вправі</small></span><span class="arr">›</span></button>
  <div class="wnav"><button data-gwk="-1" aria-label="Попередній тиждень">‹</button><span>${gWeek===0?'Цей тиждень':gWeek===-1?'Минулий тиждень':gWeek===1?'Наступний тиждень':range(days)}</span><button data-gwk="1" aria-label="Наступний тиждень">›</button></div>
@@ -275,9 +275,11 @@ document.addEventListener('click',e=>{
  if(b.dataset.gdelset){const[i,j]=b.dataset.gdelset.split('|').map(Number),a=g.log[gSel]&&g.log[gSel][plan[i]];if(a){a.splice(j,1);save();render()}return}
  if(b.dataset.gdelex!==undefined){plan.splice(+b.dataset.gdelex,1);save();render();return}
  if(b.id==='gadd'){const v=$('#gaddsel').value;if(v==='__new'){gNew=true;render();setTimeout(()=>$('#gnew')&&$('#gnew').focus(),0);return}if(v&&!plan.includes(v)){plan.push(v);save();render()}return}
+ if(b.id==='gnewx'){gNew=false;render();return}
  if(b.id==='gnewok'){const v=$('#gnew').value.trim();if(!v)return;if(!g.ex.includes(v))g.ex.push(v);if(!plan.includes(v))plan.push(v);gNew=false;save();toast('Вправу додано');render();return}
 });
-document.addEventListener('change',e=>{if(e.target.id==='gprog'){gProg=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='gprog'){gProg=e.target.value;render()}if(e.target.id==='gaddsel'&&e.target.value==='__new'){gNew=true;render();setTimeout(()=>$('#gnew')&&$('#gnew').focus(),0)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gnew'){e.preventDefault();$('#gnewok').click()}});
 
 let qi=Math.floor(Math.random()*QUOTES.length),ii=Math.floor(Math.random()*1000);
 
