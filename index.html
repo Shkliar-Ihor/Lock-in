@@ -122,6 +122,22 @@ nav .badge{background:var(--red);color:#fff;border-radius:9px;font-size:11px;pad
 .toast.show{opacity:1}
 .flex{display:flex;gap:10px;flex-wrap:wrap}
 .hidden{display:none}
+.acc{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.acc summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:60px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary b{display:block;font-size:17px}.acc summary small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.acc .chev{font-size:26px;line-height:1;color:var(--dim);transition:transform .2s}.acc[open] .chev{transform:rotate(90deg)}
+.acc[open] summary{border-bottom:1px solid var(--line)}
+.accb{padding:4px 16px 16px}.accb h3{font-size:14px;color:var(--dim);font-weight:600;margin:16px 0 0;text-transform:uppercase;letter-spacing:.5px}
+.sndc{padding:12px 0 4px;border-top:1px solid var(--line)}.sndc:first-of-type{border-top:0}.sndc.off select,.sndc.off .vrow{opacity:.4}
+.sndh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.sndh b{flex:1;font-size:16px}.sndh button{min-width:48px;padding:0 10px;font-size:18px}
+.sndh button.sel,#smute.sel{background:var(--red);border-color:var(--red);color:#fff}
+.vrow{display:flex;align-items:center;gap:10px;margin-top:6px}.vrow input{flex:1;padding:0;min-height:36px;accent-color:var(--red);border:0;background:none}.vrow small{width:46px;text-align:right;color:var(--dim)}
+.tv .tvt{font:700 28px/1.15 Oswald,Impact,sans-serif;overflow-wrap:anywhere}.tv .meta{color:var(--dim);font-size:14px;margin-top:10px;line-height:1.7}.tv .meta b{color:var(--ink);font-weight:600}
+.tv .st{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;background:#0f2a18;color:var(--ok)}.tv .st.x{background:#24242a;color:var(--dim)}
+.task .arr{color:var(--dim);font-size:22px;padding:0 4px}
+.hist{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font-weight:400;color:var(--ink)}
+.hist:last-child{border-bottom:0}.hist .ic{font-weight:700;color:var(--ok);text-align:center}.hist.x .ic{color:var(--dim)}.hist .t{display:block}.hist.x .t{text-decoration:line-through;color:var(--dim)}.hist small{display:block;color:var(--dim);font-size:13px}.hist .arr{color:var(--dim)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -188,10 +204,10 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.6',NEWS='Доручення: таймер (хв і сек) або конкретний день і час.';
-const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
+const KEY='lockin.v1',VER='2.7',NEWS='Звуки нагадувань, нові налаштування й історія доручень.';
+const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
-try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}}catch(e){S=structuredClone(def)}
+try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти: замало місця')}if(typeof nativeSchedule==='function')nativeSchedule()};
 
 // день починається о 05:00 — натиснутий о 00:30 "сон" рахується за попередній день
@@ -373,59 +389,105 @@ function log(){
 }
 
 function tasks(){
+ if(tView){const t=S.tasks.find(x=>x.id===tView);if(t)return taskView(t);tView=null}
  if(tRem===null)tRem=[5,15,30,60,120].includes(S.settings.taskRemind)?S.settings.taskRemind:60;
- const now=Date.now(),list=[...S.tasks].sort((a,b)=>(a.done-b.done)||(b.created-a.created));
- const ago=t=>{const m=Math.round((now-t)/60e3);return m<1?'щойно':m<60?m+' хв тому':Math.round(m/60)+' год тому'};
+ const now=Date.now(),act=S.tasks.filter(t=>!t.done).sort((a,b)=>remAt(a)-remAt(b)),hist=S.tasks.filter(t=>t.done).sort((a,b)=>(b.closed||b.created)-(a.closed||a.created));
  return `<header><div><h1>Доручення</h1><div class="date">Сказали — одразу записав. При людині.</div></div></header>
  <form class="card" id="tform"><label for="ttext">Що зробити</label><input id="ttext" autocomplete="off" placeholder="Передати Олені, щоб перетелефонувала">
  <label for="tfrom">Хто доручив (необов'язково)</label><input id="tfrom" autocomplete="off" placeholder="Керівник">
  <label>Нагадати</label><div class="chips">${[[5,'5 хв'],[15,'15 хв'],[30,'30 хв'],[60,'1 год'],[120,'2 год'],['d','Через… (таймер)'],['t','О котрій…']].map(([v,l])=>`<button type="button" data-trem="${v}" class="${String(tRem)===String(v)?'sel':''}">${l}</button>`).join('')}</div>
  ${tRem==='t'?atInputs('t'):''}${tRem==='d'?durInputs('t'):''}
  <div class="flex" style="margin-top:12px"><button class="primary" style="flex:1">Записати</button></div></form>
- <div class="card">${list.length?list.map(t=>t.id===tEdit?editTask(t):`<div class="task ${t.done?'done':''} ${!t.done&&now>remAt(t)?'late':''}"><button class="chk ${t.done?'okb':''}" data-done="${t.id}" aria-label="Виконано">${t.done?'✓':''}</button><div><button class="tbody" data-tedit="${t.id}" aria-label="Редагувати"><span class="t">${esc(t.text)}</span><small>${t.from?esc(t.from)+' · ':''}${ago(t.created)}${t.done?'':' · '+(remAt(t)>now?'⏰ '+whenStr(remAt(t))+(remAt(t)-now<3600e3?' (через '+fmtLeft(remAt(t)-now)+')':''):'час минув')}</small></button>${!t.done&&remAt(t)<=now?`<button class="snz" data-snooze="${t.id}">+15 хв</button>`:''}</div><button class="del" data-del="${t.id}" aria-label="Видалити">✕</button></div>`).join(''):'<p class="note">Порожньо. Наступне доручення — сюди.</p>'}</div>
- ${S.tasks.some(t=>t.done)?'<button id="clr">Прибрати виконані</button>':''}`;
+ <div class="card">${act.length?act.map(t=>`<div class="task ${now>remAt(t)?'late':''}"><button class="chk" data-done="${t.id}" aria-label="Виконано"></button><div><button class="tbody" data-topen="${t.id}"><span class="t">${esc(t.text)}</span><small>${t.from?esc(t.from)+' · ':''}${remAt(t)>now?'⏰ '+whenStr(remAt(t))+(remAt(t)-now<3600e3?' (через '+fmtLeft(remAt(t)-now)+')':''):'час минув'}</small></button>${remAt(t)<=now?`<button class="snz" data-snooze="${t.id}">+15 хв</button>`:''}</div><button class="arr" data-topen="${t.id}" aria-label="Відкрити" style="background:none;border:0">›</button></div>`).join(''):'<p class="note" style="margin:0">Порожньо. Наступне доручення — сюди.</p>'}</div>
+ ${hist.length?`<h2>Історія</h2><div class="card">${hist.map(t=>`<button class="hist ${t.status==='cancel'?'x':''}" data-topen="${t.id}"><span class="ic">${t.status==='cancel'?'✕':'✓'}</span><span><span class="t">${esc(t.text)}</span><small>${t.status==='cancel'?'Скасовано':'Виконано'} ${dWhen(t.closed||t.created)}${t.from?' · '+esc(t.from):''}</small></span><span class="arr">›</span></button>`).join('')}</div><button id="clrh">Очистити історію</button>`:''}`;
+}
+function taskView(t){
+ const st=t.done?(t.status==='cancel'?'<span class="st x">Скасовано '+dWhen(t.closed||t.created)+'</span>':'<span class="st">Виконано '+dWhen(t.closed||t.created)+'</span>'):'';
+ return `<header class="sub"><button data-tback="1" aria-label="Назад до доручень">‹</button><div><h1 style="font-size:28px">Доручення</h1></div></header>
+ ${tEdit===t.id?`<div class="card">${editTask(t)}</div>`:`<div class="card tv"><div class="tvt">${esc(t.text)}</div>${st}
+ <div class="meta">${t.from?'Доручив: <b>'+esc(t.from)+'</b><br>':''}Записано ${dWhen(t.created)}${t.done?'':'<br>Нагадування: <b>'+(remAt(t)>Date.now()?whenStr(remAt(t)):'час минув')+'</b>'}${t.snd?'<br>Звук: <b>'+sndName(t.snd)+'</b>':''}</div>
+ <button data-tedit="${t.id}" style="width:100%;margin-top:16px">Редагувати</button>
+ ${t.done?`<div class="row" style="margin-top:10px"><button data-treopen="${t.id}">Повернути в роботу</button><button data-del="${t.id}">Видалити</button></div>`
+ :`<div class="row" style="margin-top:10px"><button class="okb" data-tdone="${t.id}">Виконано</button><button data-tcancel="${t.id}">Скасовано</button></div>`}</div>
+ <button data-tback="1" style="width:100%">← До всіх доручень</button>`}`;
 }
 
+let openAcc=new Set();
+const acc=(id,title,sub,body)=>`<details class="acc" data-acc="${id}" ${openAcc.has(id)?'open':''}><summary><div><b>${title}</b><small>${sub}</small></div><span class="chev">›</span></summary><div class="accb">${body}</div></details>`;
 function settings(){
- const perm=('Notification' in window)?Notification.permission:'unsupported';
+ const perm=('Notification' in window)?Notification.permission:'unsupported',G=S.settings.snd,B=S.settings.bus;
+ const trainDays=[1,2,3,4,5,6,0].filter(n=>S.settings.train.includes(n)).map(n=>WD[n]).join(' ')||'—';
+ const sndBody=`<div class="sndm"><label for="smaster" style="margin-top:6px">Загальна гучність</label><div class="vrow"><input type="range" min="25" max="100" step="25" id="smaster" value="${G.master}" aria-label="Загальна гучність"><small id="smv">${G.master}%</small></div>
+ <button id="smute" class="${G.mute?'sel':''}" style="width:100%;margin-top:8px">${G.mute?'🔇 Усі звуки вимкнені — увімкнути':'🔇 Вимкнути всі звуки'}</button></div>
+ <h3>Окремі нагадування</h3>
+ ${CATS.map(([k,n])=>{const c=sndCfg(k);return `<div class="sndc ${c.m?'off':''}"><div class="sndh"><b>${n}</b><button data-sprev="${k}" aria-label="Прослухати">▶</button><button data-smute="${k}" class="${c.m?'sel':''}" aria-label="${c.m?'Увімкнути звук':'Без звуку'}">${c.m?'🔇':'🔊'}</button></div>
+ <select data-ssel="${k}" aria-label="Звук: ${n}">${SNDS.map(([v,l])=>`<option value="${v}" ${c.s===v?'selected':''}>${l}</option>`).join('')}</select>
+ ${c.s==='sys'?'<p class="note" style="margin:6px 0 0">Гучність цього звуку задає телефон.</p>':`<div class="vrow"><input type="range" min="25" max="100" step="25" data-svol="${k}" value="${c.v}" aria-label="Гучність: ${n}"><small>${c.v}%</small></div>`}</div>`}).join('')}
+ ${isApp()&&!shellOK()?'<p class="note" style="color:var(--red)">Щоб працювали ці звуки, встанови нову версію Lock-in.apk (розділ «Нагадування» нижче). Поки що грає стандартний звук.</p>':''}
+ ${!isApp()?'<p class="note">Свої звуки працюють у версії для Android (.apk). Тут можна лише прослухати.</p>':''}
+ <p class="note">Гучність тут — частка від гучності сповіщень телефона.</p>`;
  return `<header><div><h1>Налаштування</h1></div></header>
- <div class="card"><label for="ssleep">Телефон на зарядку о</label><input type="time" id="ssleep" value="${esc(S.settings.sleep)}">
+ ${acc('day','Режим дня','Сон о '+esc(S.settings.sleep)+' · навчання '+S.settings.study+' хв · тренування '+trainDays,
+ `<label for="ssleep">Телефон на зарядку о</label><input type="time" id="ssleep" value="${esc(S.settings.sleep)}">
  <label for="sstudy">Навчання, хвилин на день</label><input type="number" id="sstudy" min="5" max="180" value="${S.settings.study}">
  <label>Дні тренувань</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-day="${n}" class="${S.settings.train.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
- <label for="srem">Нагадати про доручення через, хв</label><input type="number" id="srem" min="5" max="600" value="${S.settings.taskRemind}">
- <div class="flex" style="margin-top:12px"><button class="primary" id="sset">Зберегти</button></div></div>
- <h2>Ранок і автобус</h2>
- <div class="card"><label for="bon" style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="bon" style="width:22px;min-height:22px" ${S.settings.bus.on?'checked':''}> Рахувати ранок від автобуса</label>
- <div class="row"><div><label for="btime">Автобус у мене о</label><input type="time" id="btime" value="${esc(S.settings.bus.time)}"></div><div><label for="bwalk">Йти до зупинки, хв</label><input type="number" id="bwalk" min="0" max="120" value="${S.settings.bus.walk}"></div></div>
- <div class="row"><div><label for="bprep">Вмитися/душ і одягнутися, хв</label><input type="number" id="bprep" min="5" max="180" value="${S.settings.bus.prep}"></div><div><label for="beat">Чай і сніданок, хв</label><input type="number" id="beat" min="0" max="120" value="${S.settings.bus.eat}"></div></div>
- <div class="row"><div><label for="bcal">Зарядка зранку, хв</label><input type="number" id="bcal" min="0" max="90" value="${S.settings.bus.cal}"></div><div><label for="bbuf">Запас, хв</label><input type="number" id="bbuf" min="0" max="60" value="${S.settings.bus.buf}"></div></div>
- <p class="note">0 хв зарядки — пропустити її.</p>
- <label>Дні з автобусом</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-bday="${n}" class="${S.settings.bus.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
- <p class="note">Вставати о <b style="color:var(--ink)">${hm(busPlan().wake)}</b>, виходити о ${hm(busPlan().leave)}. Постав у телефоні один будильник на цей час.</p>
- <div class="flex"><button class="primary" id="bset">Зберегти</button></div></div>
- <h2>Нагадування</h2>
- ${isApp()?`<div class="card"><p class="note" style="margin-top:0">Нагадування стоять у системі телефона: за 30 хв до сну, кожен крок ранку і доручення. Приходять, навіть коли застосунок закритий.</p>
+ <div class="flex" style="margin-top:12px"><button class="primary" id="sset">Зберегти</button></div>`)}
+ ${acc('bus','Ранок і автобус',B.on?'Автобус о '+esc(B.time)+' · підйом о '+hm(busPlan().wake):'Вимкнено',
+ `<label for="bon" style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="bon" style="width:22px;min-height:22px" ${B.on?'checked':''}> Рахувати ранок від автобуса</label>
+ <h3>Автобус</h3>
+ <div class="row"><div><label for="btime">Автобус у мене о</label><input type="time" id="btime" value="${esc(B.time)}"></div><div><label for="bwalk">Йти до зупинки, хв</label><input type="number" id="bwalk" min="0" max="120" value="${B.walk}"></div></div>
+ <label>Дні з автобусом</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-bday="${n}" class="${B.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
+ <h3>Збори</h3>
+ <div class="row"><div><label for="bprep">Вмитися/душ і одягнутися, хв</label><input type="number" id="bprep" min="5" max="180" value="${B.prep}"></div><div><label for="beat">Чай і сніданок, хв</label><input type="number" id="beat" min="0" max="120" value="${B.eat}"></div></div>
+ <div class="row"><div><label for="bcal">Зарядка зранку, хв</label><input type="number" id="bcal" min="0" max="90" value="${B.cal}"></div><div><label for="bbuf">Запас, хв</label><input type="number" id="bbuf" min="0" max="60" value="${B.buf}"></div></div>
+ <p class="note">0 хв зарядки — пропустити її. Вставати о <b style="color:var(--ink)">${hm(busPlan().wake)}</b>, виходити о ${hm(busPlan().leave)}.</p>
+ <div class="flex"><button class="primary" id="bset">Зберегти</button></div>`)}
+ ${acc('tasks','Доручення','Нагадувати через '+S.settings.taskRemind+' хв за замовчуванням',
+ `<label for="srem">Нагадати про доручення через, хв</label><input type="number" id="srem" min="5" max="600" value="${S.settings.taskRemind}">
+ <div class="flex" style="margin-top:12px"><button class="primary" id="srset">Зберегти</button></div>`)}
+ ${acc('snd','Звуки і гучність',G.mute?'Усі звуки вимкнені':'Загальна гучність '+G.master+'%',sndBody)}
+ ${acc('notif','Нагадування',isApp()?(nPerm==='denied'?'Сповіщення заборонені':'Перевірка і діагностика'):'Сповіщення і версія для Android',
+ isApp()?`<p class="note" style="margin-top:6px">Нагадування стоять у системі телефона: за 30 хв до сну, кожен крок ранку, доручення і таймер. Приходять, навіть коли застосунок закритий.</p>
  ${nPerm==='denied'?'<p class="note" style="color:var(--red)">Сповіщення заборонені. Увімкни їх: Налаштування телефона → Застосунки → Lock-in → Сповіщення.</p>':''}
  <div class="flex"><button id="ntest0">Сповіщення зараз</button><button id="ntest">Через 10 секунд</button></div>
- <button id="ndiag" style="margin-top:10px;width:100%">Діагностика нагадувань</button><pre id="ndiagout" class="note" style="white-space:pre-wrap;user-select:text;-webkit-user-select:text"></pre></div>`
- :`<div class="card"><p class="note" style="margin-top:0">Застосунок нагадає за 30 хв до сну і про невиконані доручення. Працює надійно, поки застосунок відкритий або нещодавно згорнутий. Для сну постав ще й будильник у телефоні на ${esc(S.settings.sleep)} — так напевно.</p>
+ <button id="ndiag" style="margin-top:10px;width:100%">Діагностика нагадувань</button><pre id="ndiagout" class="note" style="white-space:pre-wrap;user-select:text;-webkit-user-select:text"></pre>
+ <p class="note">Нова версія застосунку: <a href="https://github.com/Shkliar-Ihor/Lock-in/releases/latest" style="color:var(--ink)">завантажити Lock-in.apk</a>. Ставиться поверх, записи лишаються.</p>`
+ :`<p class="note" style="margin-top:6px">Застосунок нагадає за 30 хв до сну і про невиконані доручення. Працює надійно, поки застосунок відкритий або нещодавно згорнутий.</p>
  ${perm==='granted'?'<p>Сповіщення увімкнені.</p>':perm==='unsupported'?'<p class="note">Цей браузер не підтримує сповіщення.</p>':'<button class="primary" id="nperm">Увімкнути сповіщення</button>'}
- <p class="note">Хочеш, щоб нагадування приходили й при закритому застосунку? Встанови версію для Android: <a href="https://github.com/Shkliar-Ihor/Lock-in/releases/latest" style="color:var(--ink)">завантажити Lock-in.apk</a>. Перед цим зроби резервну копію нижче.</p></div>`}
- <h2>Мотиваційні картинки</h2>
- <div class="card"><p class="note" style="margin-top:0">Додай свої: Гоггінс, Гатс, що завгодно. Вони показуються за цитатами на головній. До 8 штук.</p>
+ <p class="note">Хочеш, щоб нагадування приходили й при закритому застосунку? Встанови версію для Android: <a href="https://github.com/Shkliar-Ihor/Lock-in/releases/latest" style="color:var(--ink)">завантажити Lock-in.apk</a>.</p>`)}
+ ${acc('img','Мотиваційні картинки',S.images.length+' з 8',
+ `<p class="note" style="margin-top:6px">Додай свої: Гоггінс, Гатс, що завгодно. Вони показуються за цитатами на головній.</p>
  <button id="addimg">Додати картинку</button>
- <div class="imgs">${S.images.map((s,i)=>`<div><img src="${s}" alt=""><button data-rmimg="${i}" aria-label="Видалити">✕</button></div>`).join('')}</div></div>
- <p class="note" style="text-align:center;margin-top:20px">Lock-in, версія ${VER}</p>
- <h2>Резервна копія</h2>
- <div class="card"><p class="note" style="margin-top:0">Дані зберігаються тільки на цьому телефоні. Текстова копія — без картинок, щоб влізла в нотатки. Файл — разом з картинками.</p>
+ <div class="imgs">${S.images.map((s,i)=>`<div><img src="${s}" alt=""><button data-rmimg="${i}" aria-label="Видалити">✕</button></div>`).join('')}</div>`)}
+ ${acc('backup','Резервна копія','Зберегти або відновити записи',
+ `<p class="note" style="margin-top:6px">Дані зберігаються тільки на цьому телефоні. Текстова копія — без картинок, щоб влізла в нотатки. Файл — разом з картинками.</p>
  <div class="flex"><button id="exp">Скопіювати копію (без картинок)</button><button id="expf">Зберегти копію у файл</button></div>
  <div class="flex" style="margin-top:10px"><button id="impb">Відновити з тексту</button><button id="impf">Відновити з файлу</button></div>
  <textarea id="imp" class="hidden" placeholder="Встав сюди скопійований текст" style="margin-top:10px"></textarea>
- <button id="impgo" class="hidden primary" style="margin-top:10px">Відновити</button></div>`;
+ <button id="impgo" class="hidden primary" style="margin-top:10px">Відновити</button>`)}
+ <p class="note" style="text-align:center;margin-top:20px">Lock-in, версія ${VER}</p>`;
 }
 
+// звуки
+const SNDS=[['sys','Системний звук телефона'],['braam','Брааам'],['braam2','Брааам коротко'],['bij','Бій (барабани)'],['metal','Метал (гітара)'],['ranok','Ранок (фортепіано)'],['dzvin','Дзвін (тихий)']];
+const CATS=[['wake','Підйом','braam'],['morning','Кроки ранку (зарядка, сніданок, взуватись)','sys'],['leave','Виходь','braam2'],['sleep','Відбій (за 30 хв до сну)','sys'],['tasks','Доручення','sys'],['study','Кінець навчання','sys']];
+const sndName=v=>(SNDS.find(x=>x[0]===v)||['',v])[1];
+const sndCfg=k=>{const c=S.settings.snd.cat[k]||{},d=CATS.find(x=>x[0]===k);return {s:c.s||d[2],v:c.v||100,m:!!c.m}};
+const sndLvl=k=>{const G=S.settings.snd,c=sndCfg(k);if(G.mute||c.m)return 0;const e=G.master/100*c.v/100;return e<.125?0:[25,50,75,100].reduce((a,b)=>Math.abs(b/100-e)<Math.abs(a/100-e)?b:a)};
+const chanOf=(k,ov)=>{const s=ov||sndCfg(k).s,l=sndLvl(k);return !l?'lk_tysha':s==='sys'?'lk_sys':'lk_'+s+'_'+l};
+const shellOK=()=>/LockinShell\/[2-9]/.test(navigator.userAgent);
+let pvA=null;
+function preview(k,ov){if(pvA){pvA.pause();pvA=null}const ch=chanOf(k,ov);if(ch==='lk_tysha')return toast('Звук вимкнено');if(ch==='lk_sys')return toast('Це системний звук телефона');pvA=new Audio('sounds/'+ch+'.ogg');pvA.play().catch(()=>toast('Не вдалося відтворити'))}
+const dWhen=ts=>{const t=ymd(ts),n=Date.now();return (t===ymd(n)?'сьогодні':t===ymd(n-864e5)?'вчора':t.slice(8)+'.'+t.slice(5,7))+' о '+hhmm(ts)};
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.acc){d.open?openAcc.add(d.dataset.acc):openAcc.delete(d.dataset.acc)}},true);
+document.addEventListener('input',e=>{const r=e.target;if(r.id==='smaster'||r.dataset.svol){r.nextElementSibling.textContent=r.value+'%'}});
+document.addEventListener('change',e=>{const r=e.target,G=S.settings.snd,cf=k=>G.cat[k]||(G.cat[k]={});
+ if(r.id==='smaster'){G.master=+r.value;save();return}
+ if(r.dataset.svol){cf(r.dataset.svol).v=+r.value;save();preview(r.dataset.svol);return}
+ if(r.dataset.ssel){cf(r.dataset.ssel).s=r.value;save();render();preview(r.dataset.ssel);return}});
+
 // дії
-let tEdit=null;
+let tEdit=null,tView=null;
 const durInputs=p=>`<div class="row" style="margin-top:8px"><label class="f" style="margin:0"><small>Хвилини</small><input type="number" inputmode="numeric" min="0" max="1440" id="${p}min" placeholder="0"></label><label class="f" style="margin:0"><small>Секунди</small><input type="number" inputmode="numeric" min="0" max="59" id="${p}sec" placeholder="0"></label></div>`;
 const durVal=p=>{const m=parseInt($('#'+p+'min').value,10)||0,s=parseInt($('#'+p+'sec').value,10)||0;return (m*60+s)*1e3};
 const ymd=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -440,6 +502,7 @@ function editTask(t){return `<div class="tedit"><label for="etext">Що зроб
  <label>Або таймер — нагадати через</label>${durInputs('e')}
  <div class="chips" style="margin-top:8px">${[[15,'+15 хв'],[30,'+30 хв'],[60,'+1 год'],[120,'+2 год']].map(([v,l])=>`<button type="button" data-eplus="${v}">${l}</button>`).join('')}</div>
  <p class="note" style="margin:6px 0 0">«+» рахується від зараз.</p>
+ <label for="esnd">Звук нагадування</label><select id="esnd"><option value="">Як у налаштуваннях (${sndName(sndCfg('tasks').s)})</option>${SNDS.map(([v,l])=>`<option value="${v}" ${t.snd===v?'selected':''}>${l}</option>`).join('')}</select>
  <div class="flex" style="margin-top:10px"><button class="primary" style="flex:1" data-esave="${t.id}">Зберегти</button><button data-ecancel="1">Скасувати</button></div></div>`}
 let tRem=null;const remAt=t=>t.remindAt||t.created+S.settings.taskRemind*60e3;
 function addTask(){const t=$('#ttext').value.trim();if(!t)return toast('Напиши, що зробити');let ra=Date.now()+(tRem==='t'||tRem==='d'?S.settings.taskRemind:+tRem)*60e3;
@@ -449,7 +512,7 @@ function addTask(){const t=$('#ttext').value.trim();if(!t)return toast('Напи
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='tform')addTask()});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const k=dkey();
- if(b.dataset.tab){if(b.dataset.tab==='gym')gView='';tab=b.dataset.tab;location.hash=tab;render();scrollTo(0,0);return}
+ if(b.dataset.tab){if(b.dataset.tab==='gym')gView='';if(b.dataset.tab==='tasks'){tView=null;tEdit=null}tab=b.dataset.tab;location.hash=tab;render();scrollTo(0,0);return}
  if(b.dataset.tog){const d=day(k),a=b.dataset.tog;d[a]=!d[a];if(a==='sleep'&&d.sleep&&!d.bed){const n=new Date();d.bedGuess=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}save();buzz();if(d[a])toast(complete(k)?'Усі якорі на місці. Lock-in.':'Зараховано');render();return}
  if(b.id==='nextq'){qi++;ii++;render();return}
  if(b.dataset.pick){S.pick=+b.dataset.pick;save();render();return}
@@ -461,22 +524,30 @@ document.addEventListener('click',async e=>{
  if(b.dataset.trem){tRem=['t','d'].includes(b.dataset.trem)?b.dataset.trem:+b.dataset.trem;const keep=[$('#ttext').value,$('#tfrom').value];render();$('#ttext').value=keep[0];$('#tfrom').value=keep[1];if(tRem==='t')$('#ttime').focus();if(tRem==='d')$('#tmin').focus();return}
  if(b.dataset.tedit){tEdit=b.dataset.tedit;render();const e=$('#etext');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}return}
  if(b.dataset.ecancel){tEdit=null;render();return}
+ if(b.dataset.topen){tView=b.dataset.topen;tEdit=null;render();scrollTo(0,0);return}
+ if(b.dataset.tback){tView=null;tEdit=null;render();scrollTo(0,0);return}
+ if(b.dataset.tdone||b.dataset.tcancel){const t=S.tasks.find(x=>x.id===(b.dataset.tdone||b.dataset.tcancel));if(!t)return;t.done=true;t.status=b.dataset.tdone?'done':'cancel';t.closed=Date.now();tView=null;save();buzz();toast(b.dataset.tdone?'Виконано. Збережено в історії.':'Скасовано. Збережено в історії.');render();scrollTo(0,0);return}
+ if(b.dataset.treopen){const t=S.tasks.find(x=>x.id===b.dataset.treopen);if(!t)return;t.done=false;t.status=undefined;t.closed=undefined;if(remAt(t)<=Date.now())t.remindAt=Date.now()+15*60e3;t.reminded=0;save();toast('Повернуто в роботу');render();return}
+ if(b.id==='clrh'){if(!confirm('Очистити всю історію доручень?'))return;S.tasks=S.tasks.filter(x=>!x.done);save();render();return}
+ if(b.dataset.sprev){preview(b.dataset.sprev);return}
+ if(b.dataset.smute){const c=S.settings.snd.cat[b.dataset.smute]||(S.settings.snd.cat[b.dataset.smute]={});c.m=!c.m;save();render();return}
+ if(b.id==='smute'){S.settings.snd.mute=!S.settings.snd.mute;save();render();return}
+ if(b.id==='srset'){S.settings.taskRemind=Math.max(5,+$('#srem').value||60);save();toast('Збережено');render();return}
  if(b.dataset.eplus){const x=Date.now()+b.dataset.eplus*60e3;$('#etime').value=hhmm(x);$('#edate').value=ymd(x);return}
  if(b.dataset.esave){const t=S.tasks.find(x=>x.id===b.dataset.esave);if(!t)return;const tx=$('#etext').value.trim();if(!tx)return toast('Назва не може бути порожньою');
-  t.text=tx;t.from=$('#efrom').value.trim();const dm=durVal('e'),v=$('#etime').value;if(dm){t.remindAt=Date.now()+dm;t.reminded=0}else if(v){const a=atVal('e');if(a<=Date.now())return toast('Цей час уже минув');if(a!==remAt(t)){t.remindAt=a;t.reminded=0}}
+  t.text=tx;t.from=$('#efrom').value.trim();t.snd=$('#esnd').value||undefined;const dm=durVal('e'),v=$('#etime').value;if(dm){t.remindAt=Date.now()+dm;t.reminded=0}else if(v){const a=atVal('e');if(a<=Date.now())return toast('Цей час уже минув');if(a!==remAt(t)){t.remindAt=a;t.reminded=0}}
   tEdit=null;save();buzz();toast(t.done?'Збережено':'Збережено. Нагадаю '+(remAt(t)-Date.now()<3600e3?'через '+fmtLeft(remAt(t)-Date.now()):whenStr(remAt(t))));render();return}
  if(b.dataset.snooze){const t=S.tasks.find(x=>x.id===b.dataset.snooze);if(t){t.remindAt=Date.now()+15*60e3;t.reminded=0;save();toast('Нагадаю через 15 хв');render()}return}
- if(b.dataset.done){const t=S.tasks.find(x=>x.id===b.dataset.done);t.done=!t.done;save();buzz();render();return}
- if(b.dataset.del){S.tasks=S.tasks.filter(x=>x.id!==b.dataset.del);save();render();return}
- if(b.id==='clr'){S.tasks=S.tasks.filter(x=>!x.done);save();render();return}
+ if(b.dataset.done){const t=S.tasks.find(x=>x.id===b.dataset.done);if(!t)return;t.done=true;t.status='done';t.closed=Date.now();save();buzz();toast('Виконано. Збережено в історії.');render();return}
+ if(b.dataset.del){if(!confirm('Видалити доручення назавжди?'))return;S.tasks=S.tasks.filter(x=>x.id!==b.dataset.del);tView=null;save();render();return}
  if(b.dataset.day){const n=+b.dataset.day;S.settings.train=S.settings.train.includes(n)?S.settings.train.filter(x=>x!==n):[...S.settings.train,n];save();render();return}
  if(b.dataset.bday){const n=+b.dataset.bday,B=S.settings.bus;B.days=B.days.includes(n)?B.days.filter(x=>x!==n):[...B.days,n];save();render();return}
  if(b.id==='bset'){const B=S.settings.bus,n=(id,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(0,v)};B.on=$('#bon').checked;B.time=$('#btime').value||'06:45';B.walk=n('#bwalk',10);B.prep=Math.max(5,n('#bprep',15));B.buf=n('#bbuf',5);B.eat=n('#beat',20);B.cal=n('#bcal',15);save();toast('Збережено');render();return}
- if(b.id==='sset'){S.settings.sleep=$('#ssleep').value||'00:30';S.settings.study=Math.max(5,+$('#sstudy').value||20);S.settings.taskRemind=Math.max(5,+$('#srem').value||60);save();toast('Збережено');render();return}
- if(b.id==='ntest0'){const L=LN();if(L){try{let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();await L.schedule({notifications:[{id:4,title:'Lock-in: тест',body:'Якщо ти це бачиш — сповіщення працюють.',schedule:{at:new Date(Date.now()+1500),allowWhileIdle:true}}]});toast('Надіслано. Дозвіл: '+p.display)}catch(e){toast('Помилка: '+(e.message||e))}}return}
+ if(b.id==='sset'){S.settings.sleep=$('#ssleep').value||'00:30';S.settings.study=Math.max(5,+$('#sstudy').value||20);save();toast('Збережено');render();return}
+ if(b.id==='ntest0'){const L=LN();if(L){try{let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();await L.schedule({notifications:[{id:4,title:'Lock-in: тест',body:'Якщо ти це бачиш — сповіщення працюють.',...(shellOK()?{channelId:chanOf('tasks')}:{}),schedule:{at:new Date(Date.now()+1500),allowWhileIdle:true}}]});toast('Надіслано. Дозвіл: '+p.display)}catch(e){toast('Помилка: '+(e.message||e))}}return}
  if(b.id==='ndiag'){const L=LN(),o=$('#ndiagout'),out=[];const tr=async(n,f)=>{try{out.push(n+': '+JSON.stringify(await f()))}catch(e){out.push(n+': ПОМИЛКА '+(e.message||e))}};
   await tr('Дозвіл',()=>L.checkPermissions());await tr('Точні',()=>L.checkExactNotificationSetting());await tr('Канали',async()=>(await L.listChannels()).channels.map(c=>c.id+'/'+c.importance));await tr('Заплановано',async()=>{const p=await L.getPending();return p.notifications.length+' шт., перше: '+(p.notifications[0]?p.notifications[0].title:'—')});out.push('Android: '+navigator.userAgent.match(/Android [\d.]+/));o.textContent=out.join('\n');return}
- if(b.id==='ntest'){const L=LN();if(L){try{await L.schedule({notifications:[{id:3,title:'Lock-in працює',body:'Нагадування приходять навіть при закритому застосунку.',smallIcon:'ic_stat_lockin',schedule:{at:new Date(Date.now()+10e3),allowWhileIdle:true}}]});toast('Згорни застосунок і зачекай 10 секунд')}catch(e){toast('Не вдалося: '+e.message)}}return}
+ if(b.id==='ntest'){const L=LN();if(L){try{await L.schedule({notifications:[{id:3,title:'Lock-in працює',body:'Нагадування приходять навіть при закритому застосунку.',smallIcon:'ic_stat_lockin',...(shellOK()?{channelId:chanOf('tasks')}:{}),schedule:{at:new Date(Date.now()+10e3),allowWhileIdle:true}}]});toast('Згорни застосунок і зачекай 10 секунд')}catch(e){toast('Не вдалося: '+e.message)}}return}
  if(b.id==='nperm'){try{await Notification.requestPermission()}catch(e){}render();return}
  if(b.id==='addimg'){if(S.images.length>=8)return toast('Максимум 8 картинок');$('#file').click();return}
  if(b.dataset.rmimg){S.images.splice(+b.dataset.rmimg,1);save();render();return}
@@ -492,7 +563,7 @@ function doImport(t){
  if(a<0||z<a)return toast('Тут немає копії Lock-in. Встав увесь скопійований текст.');
  let o;try{o=JSON.parse(x.slice(a,z+1))}catch(e){return toast('Копія обрізана або пошкоджена. Спробуй «Зберегти копію у файл» і «Відновити з файлу».')}
  if(!o||typeof o!=='object'||!o.days)return toast('Це не схоже на копію Lock-in');
- const imgs=S.images;S=Object.assign(structuredClone(def),o);S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!o.images||!o.images.length)S.images=imgs||[];
+ const imgs=S.images;S=Object.assign(structuredClone(def),o);S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);if(!o.images||!o.images.length)S.images=imgs||[];
  save();toast('Відновлено: '+Object.keys(S.days).length+' дн. записів');render();
 }
 $('#impfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(r.result);r.readAsText(f);e.target.value=''});
@@ -511,15 +582,22 @@ let nsT,nPerm='';
 function nativeSchedule(){clearTimeout(nsT);nsT=setTimeout(async()=>{const L=LN();if(!L)return;try{
  let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();nPerm=p.display;if(p.display!=='granted')return;
  const pend=await L.getPending(),old=pend.notifications.filter(n=>n.id!==3&&n.id!==4);if(old.length)await L.cancel({notifications:old.map(n=>({id:n.id}))});
- const list=[],at=(id,title,body,sch)=>list.push({id,title,body,smallIcon:'ic_stat_lockin',schedule:Object.assign({allowWhileIdle:true},sch)});
+ const list=[],used=new Set(),sh=shellOK(),at=(id,title,body,sch,cat,ov)=>{const n={id,title,body,smallIcon:'ic_stat_lockin',schedule:Object.assign({allowWhileIdle:true},sch)};if(sh){n.channelId=chanOf(cat,ov);used.add(n.channelId)}list.push(n)};
  const sm=((toMin(S.settings.sleep)-30)%1440+1440)%1440;
- at(1,'Через 30 хв — телефон на зарядку','Не біля ліжка. Завтрашній ти скаже дякую.',{on:{hour:Math.floor(sm/60),minute:sm%60}});
+ at(1,'Через 30 хв — телефон на зарядку','Не біля ліжка. Завтрашній ти скаже дякую.',{on:{hour:Math.floor(sm/60),minute:sm%60}},'sleep');
  const B=S.settings.bus;if(B.on){const q=busPlan();const st=[[q.wake,'Підйом','Ноги на підлогу. Автобус о '+hm(q.bus)+'.'],...(B.cal?[[q.cal,'Зарядка',B.cal+' хв: віджимання, присідання, турнік, прес.']]:[]),[q.eat,'Чай і сніданок','Час поїсти. Встигаєш спокійно.'],[q.leave-5,'Взувайся','Виходиш через 5 хвилин.'],[q.leave,'Виходь зараз','Встигаєш спокійно, без бігу.']];
-  B.days.forEach(d=>st.forEach(([t,ti,bo],i)=>{const m=(t%1440+1440)%1440;at(100+d*10+i,ti,bo,{on:{weekday:d+1,hour:Math.floor(m/60),minute:m%60}})}))}
- S.tasks.filter(t=>!t.done).forEach((t,i)=>{const w=remAt(t);if(w>Date.now()+5e3)at(1000+i,'Не забудь: '+t.text,t.from?'Доручив: '+t.from:'Ти записав це раніше',{at:new Date(w)})});
- if(S.timer&&!S.timer.paused&&S.timer.end>Date.now()+3e3)at(2,'Навчання зараховано','Мінус одна відмовка. Так тримати.',{at:new Date(S.timer.end)});
+  B.days.forEach(d=>st.forEach(([t,ti,bo],i)=>{const m=(t%1440+1440)%1440;at(100+d*10+i,ti,bo,{on:{weekday:d+1,hour:Math.floor(m/60),minute:m%60}},i===0?'wake':i===st.length-1?'leave':'morning')}))}
+ S.tasks.filter(t=>!t.done).forEach((t,i)=>{const w=remAt(t);if(w>Date.now()+5e3)at(1000+i,'Не забудь: '+t.text,t.from?'Доручив: '+t.from:'Ти записав це раніше',{at:new Date(w)},'tasks',t.snd)});
+ if(S.timer&&!S.timer.paused&&S.timer.end>Date.now()+3e3)at(2,'Навчання зараховано','Мінус одна відмовка. Так тримати.',{at:new Date(S.timer.end)},'study');
+ if(sh){used.add(chanOf('tasks'));await syncChannels(L,used)}
  await L.schedule({notifications:list});
 }catch(e){console.warn(e)}},400)}
+async function syncChannels(L,used){
+ const have=(await L.listChannels()).channels.map(c=>c.id);
+ for(const id of used)if(!have.includes(id)){const p=id.split('_');
+  await L.createChannel({id,name:id==='lk_tysha'?'Lock-in: без звуку':id==='lk_sys'?'Lock-in: системний звук':'Lock-in: '+sndName(p[1])+' '+p[2]+'%',importance:4,vibration:true,sound:id==='lk_sys'?undefined:id+'.ogg'})}
+ for(const id of have)if(id.startsWith('lk_')&&!used.has(id)){try{await L.deleteChannel({id})}catch(e){}}
+}
 async function notify(title,body){
  if(isApp())return;
  if(!('Notification' in window)||Notification.permission!=='granted')return;

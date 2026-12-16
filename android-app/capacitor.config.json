@@ -14,5 +14,6 @@
       "iconColor": "#e5262b",
       "smallIcon": "ic_stat_lockin"
     }
-  }
+  },
+  "appendUserAgent": "LockinShell/2"
 }

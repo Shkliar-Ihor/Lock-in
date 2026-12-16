@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths: ['android-app/**', '.github/workflows/apk.yml', 'lockin-512.png']
+    paths: ['android-app/**', '.github/workflows/apk.yml', 'lockin-512.png', 'sounds/**']
   workflow_dispatch:
 
 permissions:

@@ -55,4 +55,12 @@ android {
 }
 '''
 open(bg, 'w').write(g)
+
+# 5. Звуки нагадувань у res/raw (lk_<звук>_<гучність>.ogg)
+raw = os.path.join(res, 'raw')
+os.makedirs(raw, exist_ok=True)
+sd = os.path.join(root, '..', 'sounds')
+for f in os.listdir(sd):
+    if f.startswith('lk_') and f.endswith('.ogg'):
+        shutil.copy(os.path.join(sd, f), os.path.join(raw, f))
 print('patched, versionCode', ver)
