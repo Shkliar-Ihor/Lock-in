@@ -127,6 +127,7 @@ nav .badge{background:var(--red);color:#fff;border-radius:9px;font-size:11px;pad
 <nav id="nav"></nav>
 <div class="toast" id="toast"></div>
 <input type="file" id="file" accept="image/*" class="hidden">
+<input type="file" id="impfile" accept=".json,.txt,application/json,text/plain" class="hidden">
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -184,7 +185,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.1',NEWS='З\'явилась версія для Android (.apk) — посилання в Налаштуваннях.';
+const KEY='lockin.v1',VER='2.2',NEWS='Резервна копія: тепер і у файл, відновлення надійніше.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}}catch(e){S=structuredClone(def)}
@@ -409,8 +410,9 @@ function settings(){
  <div class="imgs">${S.images.map((s,i)=>`<div><img src="${s}" alt=""><button data-rmimg="${i}" aria-label="Видалити">✕</button></div>`).join('')}</div></div>
  <p class="note" style="text-align:center;margin-top:20px">Lock-in, версія ${VER}</p>
  <h2>Резервна копія</h2>
- <div class="card"><p class="note" style="margin-top:0">Дані зберігаються тільки на цьому телефоні. Скопіюй копію і збережи в нотатках, щоб не втратити.</p>
- <div class="flex"><button id="exp">Скопіювати копію</button><button id="impb">Відновити з копії</button></div>
+ <div class="card"><p class="note" style="margin-top:0">Дані зберігаються тільки на цьому телефоні. Текстова копія — без картинок, щоб влізла в нотатки. Файл — разом з картинками.</p>
+ <div class="flex"><button id="exp">Скопіювати копію (без картинок)</button><button id="expf">Зберегти копію у файл</button></div>
+ <div class="flex" style="margin-top:10px"><button id="impb">Відновити з тексту</button><button id="impf">Відновити з файлу</button></div>
  <textarea id="imp" class="hidden" placeholder="Встав сюди скопійований текст" style="margin-top:10px"></textarea>
  <button id="impgo" class="hidden primary" style="margin-top:10px">Відновити</button></div>`;
 }
@@ -440,10 +442,22 @@ document.addEventListener('click',async e=>{
  if(b.id==='nperm'){try{await Notification.requestPermission()}catch(e){}render();return}
  if(b.id==='addimg'){if(S.images.length>=8)return toast('Максимум 8 картинок');$('#file').click();return}
  if(b.dataset.rmimg){S.images.splice(+b.dataset.rmimg,1);save();render();return}
- if(b.id==='exp'){try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Скопійовано. Встав у нотатки.')}catch(e){$('#imp').classList.remove('hidden');$('#imp').value=JSON.stringify(S);$('#imp').select();toast('Виділи і скопіюй текст')}return}
+ if(b.id==='expf'){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='lockin-копія-'+dkey()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Файл збережено в Завантаження')}catch(e){toast('Не вдалося зберегти файл')}return}
+ if(b.id==='impf'){$('#impfile').click();return}
+ if(b.id==='exp'){const T=JSON.stringify(Object.assign({},S,{images:undefined}));try{await navigator.clipboard.writeText(T);toast('Скопійовано. Встав у нотатки.')}catch(e){$('#imp').classList.remove('hidden');$('#imp').value=T;$('#imp').select();toast('Виділи і скопіюй текст')}return}
  if(b.id==='impb'){$('#imp').classList.remove('hidden');$('#impgo').classList.remove('hidden');$('#imp').value='';$('#imp').focus();return}
- if(b.id==='impgo'){try{const o=JSON.parse($('#imp').value);if(!o.days)throw 0;S=Object.assign(structuredClone(def),o);save();toast('Відновлено');render()}catch(e){toast('Це не схоже на копію Lock-in')}return}
+ if(b.id==='impgo'){doImport($('#imp').value);return}
 });
+function doImport(t){
+ let x=String(t||'').replace(/^\uFEFF/,'').replace(/[\u201C\u201D\u201E\u00AB\u00BB]/g,'"').replace(/[\u2018\u2019]/g,"'");
+ const a=x.indexOf('{'),z=x.lastIndexOf('}');
+ if(a<0||z<a)return toast('Тут немає копії Lock-in. Встав увесь скопійований текст.');
+ let o;try{o=JSON.parse(x.slice(a,z+1))}catch(e){return toast('Копія обрізана або пошкоджена. Спробуй «Зберегти копію у файл» і «Відновити з файлу».')}
+ if(!o||typeof o!=='object'||!o.days)return toast('Це не схоже на копію Lock-in');
+ const imgs=S.images;S=Object.assign(structuredClone(def),o);S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!o.images||!o.images.length)S.images=imgs||[];
+ save();toast('Відновлено: '+Object.keys(S.days).length+' дн. записів');render();
+}
+$('#impfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(r.result);r.readAsText(f);e.target.value=''});
 $('#file').addEventListener('change',e=>{
  const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.images.push(c.toDataURL('image/jpeg',.75));ii=S.images.length-1;save();toast('Додано');render()};im.src=r.result};
