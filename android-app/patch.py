@@ -1,0 +1,58 @@
+# Налаштування Android-проєкту після `npx cap add android`
+import os, re, shutil
+from PIL import Image
+root = os.path.dirname(os.path.abspath(__file__))
+app = os.path.join(root, 'android', 'app')
+res = os.path.join(app, 'src', 'main', 'res')
+
+# 1. Іконка застосунку з lockin-512.png
+src = Image.open(os.path.join(root, '..', 'lockin-512.png')).convert('RGB')
+for d, n in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
+    folder = os.path.join(res, 'mipmap-' + d)
+    os.makedirs(folder, exist_ok=True)
+    for f in os.listdir(folder):
+        os.remove(os.path.join(folder, f))
+    im = src.resize((n, n), Image.LANCZOS)
+    im.save(os.path.join(folder, 'ic_launcher.png'))
+    im.save(os.path.join(folder, 'ic_launcher_round.png'))
+shutil.rmtree(os.path.join(res, 'mipmap-anydpi-v26'), ignore_errors=True)
+
+# 2. Маленька біла іконка для сповіщень (блискавка)
+drw = os.path.join(res, 'drawable')
+os.makedirs(drw, exist_ok=True)
+open(os.path.join(drw, 'ic_stat_lockin.xml'), 'w').write('''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+<path android:fillColor="#FFFFFFFF" android:pathData="M14,2L5,14h6l-2,8l9,-12h-6z"/></vector>''')
+
+# 3. Дозвіл на точні нагадування без окремого запиту
+mf = os.path.join(app, 'src', 'main', 'AndroidManifest.xml')
+m = open(mf).read()
+if 'USE_EXACT_ALARM' not in m:
+    m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n</manifest>')
+open(mf, 'w').write(m)
+
+# 4. Підпис постійним ключем, щоб оновлення ставились поверх старої версії
+bg = os.path.join(app, 'build.gradle')
+g = open(bg).read()
+ver = os.environ.get('GITHUB_RUN_NUMBER', '1')
+g = re.sub(r'versionCode \d+', 'versionCode ' + ver, g)
+g = re.sub(r'versionName "[^"]*"', 'versionName "1.' + ver + '"', g)
+g += '''
+android {
+    signingConfigs {
+        lockin {
+            storeFile file('../../lockin.keystore')
+            storePassword System.getenv('LOCKIN_KEY_PASSWORD')
+            keyAlias 'lockin'
+            keyPassword System.getenv('LOCKIN_KEY_PASSWORD')
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.lockin
+            minifyEnabled false
+        }
+    }
+}
+'''
+open(bg, 'w').write(g)
+print('patched, versionCode', ver)
