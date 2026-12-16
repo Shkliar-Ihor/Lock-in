@@ -188,7 +188,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.5',NEWS='Доручення можна редагувати: натисни на нього.';
+const KEY='lockin.v1',VER='2.6',NEWS='Доручення: таймер (хв і сек) або конкретний день і час.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}}catch(e){S=structuredClone(def)}
@@ -379,10 +379,10 @@ function tasks(){
  return `<header><div><h1>Доручення</h1><div class="date">Сказали — одразу записав. При людині.</div></div></header>
  <form class="card" id="tform"><label for="ttext">Що зробити</label><input id="ttext" autocomplete="off" placeholder="Передати Олені, щоб перетелефонувала">
  <label for="tfrom">Хто доручив (необов'язково)</label><input id="tfrom" autocomplete="off" placeholder="Керівник">
- <label>Нагадати</label><div class="chips">${[[5,'5 хв'],[15,'15 хв'],[30,'30 хв'],[60,'1 год'],[120,'2 год'],['t','О котрій…']].map(([v,l])=>`<button type="button" data-trem="${v}" class="${String(tRem)===String(v)?'sel':''}">${l}</button>`).join('')}</div>
- ${tRem==='t'?'<input type="time" id="ttime" style="margin-top:8px" aria-label="Час нагадування">':''}
+ <label>Нагадати</label><div class="chips">${[[5,'5 хв'],[15,'15 хв'],[30,'30 хв'],[60,'1 год'],[120,'2 год'],['d','Через… (таймер)'],['t','О котрій…']].map(([v,l])=>`<button type="button" data-trem="${v}" class="${String(tRem)===String(v)?'sel':''}">${l}</button>`).join('')}</div>
+ ${tRem==='t'?atInputs('t'):''}${tRem==='d'?durInputs('t'):''}
  <div class="flex" style="margin-top:12px"><button class="primary" style="flex:1">Записати</button></div></form>
- <div class="card">${list.length?list.map(t=>t.id===tEdit?editTask(t):`<div class="task ${t.done?'done':''} ${!t.done&&now>remAt(t)?'late':''}"><button class="chk ${t.done?'okb':''}" data-done="${t.id}" aria-label="Виконано">${t.done?'✓':''}</button><div><button class="tbody" data-tedit="${t.id}" aria-label="Редагувати"><span class="t">${esc(t.text)}</span><small>${t.from?esc(t.from)+' · ':''}${ago(t.created)}${t.done?'':' · '+(remAt(t)>now?'⏰ о '+hhmm(remAt(t)):'час минув')}</small></button>${!t.done&&remAt(t)<=now?`<button class="snz" data-snooze="${t.id}">+15 хв</button>`:''}</div><button class="del" data-del="${t.id}" aria-label="Видалити">✕</button></div>`).join(''):'<p class="note">Порожньо. Наступне доручення — сюди.</p>'}</div>
+ <div class="card">${list.length?list.map(t=>t.id===tEdit?editTask(t):`<div class="task ${t.done?'done':''} ${!t.done&&now>remAt(t)?'late':''}"><button class="chk ${t.done?'okb':''}" data-done="${t.id}" aria-label="Виконано">${t.done?'✓':''}</button><div><button class="tbody" data-tedit="${t.id}" aria-label="Редагувати"><span class="t">${esc(t.text)}</span><small>${t.from?esc(t.from)+' · ':''}${ago(t.created)}${t.done?'':' · '+(remAt(t)>now?'⏰ '+whenStr(remAt(t))+(remAt(t)-now<3600e3?' (через '+fmtLeft(remAt(t)-now)+')':''):'час минув')}</small></button>${!t.done&&remAt(t)<=now?`<button class="snz" data-snooze="${t.id}">+15 хв</button>`:''}</div><button class="del" data-del="${t.id}" aria-label="Видалити">✕</button></div>`).join(''):'<p class="note">Порожньо. Наступне доручення — сюди.</p>'}</div>
  ${S.tasks.some(t=>t.done)?'<button id="clr">Прибрати виконані</button>':''}`;
 }
 
@@ -426,16 +426,25 @@ function settings(){
 
 // дії
 let tEdit=null;
+const durInputs=p=>`<div class="row" style="margin-top:8px"><label class="f" style="margin:0"><small>Хвилини</small><input type="number" inputmode="numeric" min="0" max="1440" id="${p}min" placeholder="0"></label><label class="f" style="margin:0"><small>Секунди</small><input type="number" inputmode="numeric" min="0" max="59" id="${p}sec" placeholder="0"></label></div>`;
+const durVal=p=>{const m=parseInt($('#'+p+'min').value,10)||0,s=parseInt($('#'+p+'sec').value,10)||0;return (m*60+s)*1e3};
+const ymd=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const atInputs=(p,ts)=>`<div class="row" style="margin-top:8px"><label class="f" style="margin:0"><small>День</small><input type="date" id="${p}date" value="${ts?ymd(ts):''}" min="${ymd(Date.now())}"></label><label class="f" style="margin:0"><small>Час</small><input type="time" id="${p}time" value="${ts?hhmm(ts):''}"></label></div>`;
+const atVal=p=>{const v=$('#'+p+'time').value,dv=$('#'+p+'date').value;if(!v)return null;const d=dv?new Date(dv+'T00:00'):new Date();d.setHours(...v.split(':').map(Number),0,0);if(!dv&&d<=new Date())d.setDate(d.getDate()+1);return d.getTime()};
+const whenStr=ts=>{const t=ymd(ts),n=Date.now();return t===ymd(n)?'о '+hhmm(ts):t===ymd(n+864e5)?'завтра о '+hhmm(ts):['нд','пн','вт','ср','чт','пт','сб'][new Date(ts).getDay()]+' '+t.slice(8)+'.'+t.slice(5,7)+' о '+hhmm(ts)};
+const fmtLeft=ms=>{const t=Math.max(0,Math.round(ms/1e3)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?h+' год '+m+' хв':m?m+' хв'+(s?' '+s+' с':''):s+' с'};
 const hhmm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function editTask(t){return `<div class="tedit"><label for="etext">Що зробити</label><input id="etext" value="${esc(t.text)}" autocomplete="off">
  <label for="efrom">Хто доручив</label><input id="efrom" value="${esc(t.from||'')}" autocomplete="off">
- <label for="etime">Нагадати о</label><input type="time" id="etime" value="${hhmm(remAt(t))}">
+ <label>Нагадати — день і час</label>${atInputs('e',remAt(t))}
+ <label>Або таймер — нагадати через</label>${durInputs('e')}
  <div class="chips" style="margin-top:8px">${[[15,'+15 хв'],[30,'+30 хв'],[60,'+1 год'],[120,'+2 год']].map(([v,l])=>`<button type="button" data-eplus="${v}">${l}</button>`).join('')}</div>
  <p class="note" style="margin:6px 0 0">«+» рахується від зараз.</p>
  <div class="flex" style="margin-top:10px"><button class="primary" style="flex:1" data-esave="${t.id}">Зберегти</button><button data-ecancel="1">Скасувати</button></div></div>`}
 let tRem=null;const remAt=t=>t.remindAt||t.created+S.settings.taskRemind*60e3;
-function addTask(){const t=$('#ttext').value.trim();if(!t)return toast('Напиши, що зробити');let ra=Date.now()+(tRem==='t'?S.settings.taskRemind:+tRem)*60e3;
- if(tRem==='t'){const v=$('#ttime')&&$('#ttime').value;if(!v)return toast('Вибери час нагадування');const d=new Date();d.setHours(...v.split(':').map(Number),0,0);if(d<=new Date())d.setDate(d.getDate()+1);ra=d.getTime()}
+function addTask(){const t=$('#ttext').value.trim();if(!t)return toast('Напиши, що зробити');let ra=Date.now()+(tRem==='t'||tRem==='d'?S.settings.taskRemind:+tRem)*60e3;
+ if(tRem==='d'){const ms=durVal('t');if(!ms)return toast('Вкажи хвилини або секунди');ra=Date.now()+ms}
+ if(tRem==='t'){const a=atVal('t');if(!a)return toast('Вибери час нагадування');if(a<=Date.now())return toast('Цей час уже минув');ra=a}
  S.tasks.push({id:Date.now().toString(36),text:t,from:$('#tfrom').value.trim(),created:Date.now(),remindAt:ra,done:false});tRem=S.settings.taskRemind;save();buzz();toast('Записано. Голова вільна.');render();$('#ttext').focus()}
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='tform')addTask()});
 document.addEventListener('click',async e=>{
@@ -449,13 +458,13 @@ document.addEventListener('click',async e=>{
  if(b.id==='tpause'){const T=S.timer;if(!T)return;if(T.paused){T.end=Date.now()+T.left;T.paused=false}else{T.left=Math.max(0,T.end-Date.now());T.paused=true}save();buzz();render();return}
  if(b.dataset.mood){const d=day(k);d.mood=+b.dataset.mood;save();document.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('sel',x===b));return}
  if(b.id==='savej'){const d=day(k);d.bed=$('#bed').value;d.wake=$('#wake').value;d.note=$('#note').value;save();buzz();toast('Збережено в журнал');return}
- if(b.dataset.trem){tRem=b.dataset.trem==='t'?'t':+b.dataset.trem;const keep=[$('#ttext').value,$('#tfrom').value];render();$('#ttext').value=keep[0];$('#tfrom').value=keep[1];if(tRem==='t')$('#ttime').focus();return}
+ if(b.dataset.trem){tRem=['t','d'].includes(b.dataset.trem)?b.dataset.trem:+b.dataset.trem;const keep=[$('#ttext').value,$('#tfrom').value];render();$('#ttext').value=keep[0];$('#tfrom').value=keep[1];if(tRem==='t')$('#ttime').focus();if(tRem==='d')$('#tmin').focus();return}
  if(b.dataset.tedit){tEdit=b.dataset.tedit;render();const e=$('#etext');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}return}
  if(b.dataset.ecancel){tEdit=null;render();return}
- if(b.dataset.eplus){$('#etime').value=hhmm(Date.now()+b.dataset.eplus*60e3);return}
+ if(b.dataset.eplus){const x=Date.now()+b.dataset.eplus*60e3;$('#etime').value=hhmm(x);$('#edate').value=ymd(x);return}
  if(b.dataset.esave){const t=S.tasks.find(x=>x.id===b.dataset.esave);if(!t)return;const tx=$('#etext').value.trim();if(!tx)return toast('Назва не може бути порожньою');
-  t.text=tx;t.from=$('#efrom').value.trim();const v=$('#etime').value;if(v){const d=new Date();d.setHours(...v.split(':').map(Number),0,0);if(d<=new Date())d.setDate(d.getDate()+1);if(d.getTime()!==remAt(t)){t.remindAt=d.getTime();t.reminded=0}}
-  tEdit=null;save();buzz();toast(t.done?'Збережено':'Збережено. Нагадаю о '+hhmm(remAt(t)));render();return}
+  t.text=tx;t.from=$('#efrom').value.trim();const dm=durVal('e'),v=$('#etime').value;if(dm){t.remindAt=Date.now()+dm;t.reminded=0}else if(v){const a=atVal('e');if(a<=Date.now())return toast('Цей час уже минув');if(a!==remAt(t)){t.remindAt=a;t.reminded=0}}
+  tEdit=null;save();buzz();toast(t.done?'Збережено':'Збережено. Нагадаю '+(remAt(t)-Date.now()<3600e3?'через '+fmtLeft(remAt(t)-Date.now()):whenStr(remAt(t))));render();return}
  if(b.dataset.snooze){const t=S.tasks.find(x=>x.id===b.dataset.snooze);if(t){t.remindAt=Date.now()+15*60e3;t.reminded=0;save();toast('Нагадаю через 15 хв');render()}return}
  if(b.dataset.done){const t=S.tasks.find(x=>x.id===b.dataset.done);t.done=!t.done;save();buzz();render();return}
  if(b.dataset.del){S.tasks=S.tasks.filter(x=>x.id!==b.dataset.del);save();render();return}
