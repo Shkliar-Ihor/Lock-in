@@ -213,7 +213,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.17',NEWS='Тренування: нова фігурка дня відпочинку.';
+const KEY='lockin.v1',VER='2.18',NEWS='Тренування: фігурки із заокругленими плечима.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
