@@ -106,6 +106,15 @@ textarea{min-height:90px;resize:vertical}
 .bars{display:flex;gap:4px;align-items:flex-end;height:120px;margin-top:8px}
 .bars div{flex:1;background:var(--red);border-radius:4px 4px 0 0;position:relative;min-height:2px}
 .bars div.good{background:var(--ok)}
+.mcal .mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.mcal .mh b{font:700 20px Oswald,sans-serif;text-transform:uppercase}.mcal .mh button{min-width:44px;font-size:22px;padding:0}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.mgrid .wdh{text-align:center;font-size:12px;color:var(--dim)}
+.mday{position:relative;aspect-ratio:1;border-radius:9px;border:0;padding:0;min-height:0;display:grid;place-items:center;font:900 20px Inter,sans-serif;color:#000}
+.mday i{position:absolute;top:3px;left:5px;font:600 10px Inter,sans-serif;font-style:normal;color:#000a}
+.mday.ok{background:var(--ok)}.mday.half{background:#f2c230}.mday.miss{background:var(--red)}.mday.fut{background:#2c2c33;color:#0000}.mday.fut i{color:var(--dim)}
+.mday.none{background:none;border:1px dashed var(--line);color:#0000}.mday.none i{color:var(--dim)}.mday.open{background:#24242a;outline:2px solid var(--ink);color:#0000}.mday.open i{color:var(--ink)}
+.mday.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.mday.selc{outline:3px solid #fff;outline-offset:1px}
+.mleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--dim)}.mleg span{display:inline-flex;align-items:center;gap:6px}.mleg b{width:14px;height:14px;border-radius:4px;display:inline-block}
+.mdet{margin-top:12px;padding:10px 12px;border-radius:10px;background:#24242a;font-size:14px}
 .axis{display:flex;gap:4px;font-size:11px;color:var(--dim)}.axis span{flex:1;text-align:center}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -204,7 +213,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.10',NEWS='Дні тренувань тепер згортаються повторним натиском.';
+const KEY='lockin.v1',VER='2.11',NEWS='Журнал: календар місяця — зараховані, часткові й пропущені дні.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -389,6 +398,24 @@ function journalForm(k){
  <div class="flex" style="margin-top:10px"><button class="primary" id="savej">Зберегти</button></div></div>`;
 }
 
+let cMon=0,cSel=null;
+const MONN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const ANAME={sleep:'Сон',study:'Навчання',train:'Тренування'};
+function dayState(k,tk,first){if(k>tk)return 'fut';if(!first||k<first)return 'none';const d=S.days[k]||{},r=required(k),n=r.filter(a=>d[a]).length;
+ if(n===r.length)return 'ok';if(k===tk)return n?'half':'open';return n?'half':'miss'}
+function monthCal(){
+ const tk=dkey(),t=fromKey(tk),m=new Date(t.getFullYear(),t.getMonth()+cMon,1,12),y=m.getFullYear(),mo=m.getMonth(),dim=new Date(y,mo+1,0).getDate(),lead=(m.getDay()+6)%7;
+ const used=Object.keys(S.days).filter(k=>{const d=S.days[k];return d.sleep||d.study||d.train||d.note||d.bed||d.mood}).sort(),first=used[0]||null;
+ const ic={ok:'✓',half:'½',miss:'✕'};let cells='';
+ for(let i=0;i<lead;i++)cells+='<span></span>';
+ const cnt={ok:0,half:0,miss:0};
+ for(let dd=1;dd<=dim;dd++){const k=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),st=dayState(k,tk,first);if(cnt[st]!==undefined)cnt[st]++;
+  cells+=`<button class="mday ${st} ${k===tk?'today':''} ${k===cSel?'selc':''}" data-cday="${k}" aria-label="${dd}"><i>${dd}</i>${ic[st]||''}</button>`}
+ let det='';if(cSel&&cSel.startsWith(y+'-'+String(mo+1).padStart(2,'0'))){const st=dayState(cSel,tk,first),d=S.days[cSel]||{};
+  det=`<div class="mdet"><b>${fmtDate(cSel)}</b><br>${st==='fut'?'Ще не настав.':st==='none'?'До початку записів.':required(cSel).map(a=>(d[a]?'✓ ':'✕ ')+ANAME[a]).join(' · ')}</div>`}
+ return `<div class="card mcal"><div class="mh"><button data-cmon="-1" aria-label="Попередній місяць">‹</button><b>${MONN[mo]} ${y}</b><button data-cmon="1" aria-label="Наступний місяць" ${cMon>=0?'disabled style="opacity:.3"':''}>›</button></div>
+ <div class="mgrid">${['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(w=>`<span class="wdh">${w}</span>`).join('')}${cells}</div>
+ <div class="mleg"><span><b style="background:var(--ok)"></b>Усе виконано (${cnt.ok})</span><span><b style="background:#f2c230"></b>Частково (${cnt.half})</span><span><b style="background:var(--red)"></b>Пропущено (${cnt.miss})</span><span><b style="background:#2c2c33"></b>Ще не настав</span></div>${det}</div>`}
 function log(){
  const k=dkey(),last=[];for(let i=13;i>=0;i--)last.push(shift(k,-i));
  const hrs=last.map(x=>sleepHours(S.days[x]));
@@ -403,6 +430,8 @@ function log(){
  <div class="card"><div class="bars">${hrs.map(h=>`<div class="${h>=7?'good':''}" style="height:${h?Math.min(100,h/10*100):0}%" title="${h?h.toFixed(1)+' год':'немає даних'}"></div>`).join('')}</div>
  <div class="axis">${last.map(x=>`<span>${fromKey(x).getDate()}</span>`).join('')}</div>
  <p class="note">Зелене — 7+ годин. Самопочуття після 7+ год сну: <b>${av(good)}</b>, після менше 7: <b>${av(bad)}</b> (з 5).</p></div>
+ <h2>Місяць</h2>
+ ${monthCal()}
  <h2>Записи</h2>
  ${entries.length?entries.map(x=>{const d=S.days[x],h=sleepHours(d),done=required(x).filter(a=>d[a]).length;return `<div class="entry"><div class="d">${fmtDate(x)}</div><div class="m">${h?'Сон '+h.toFixed(1)+' год · ':''}${d.mood?'Самопочуття '+d.mood+'/5 · ':''}Якорі ${done}/${required(x).length}</div>${d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="note">Тут з\'являться твої дні. Почни з першого запису на вкладці «Сьогодні».</p>'}`;
 }
@@ -542,6 +571,8 @@ document.addEventListener('click',async e=>{
  if(b.dataset.trem){tRem=['t','d'].includes(b.dataset.trem)?b.dataset.trem:+b.dataset.trem;const keep=[$('#ttext').value,$('#tfrom').value];render();$('#ttext').value=keep[0];$('#tfrom').value=keep[1];if(tRem==='t')$('#ttime').focus();if(tRem==='d')$('#tmin').focus();return}
  if(b.dataset.tedit){tEdit=b.dataset.tedit;render();const e=$('#etext');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}return}
  if(b.dataset.ecancel){tEdit=null;render();return}
+ if(b.dataset.cmon){cMon=Math.min(0,cMon+ +b.dataset.cmon);cSel=null;render();return}
+ if(b.dataset.cday){cSel=cSel===b.dataset.cday?null:b.dataset.cday;render();return}
  if(b.dataset.topen){tView=b.dataset.topen;tEdit=null;render();scrollTo(0,0);return}
  if(b.dataset.tback){tView=null;tEdit=null;render();scrollTo(0,0);return}
  if(b.dataset.tdone||b.dataset.tcancel){const t=S.tasks.find(x=>x.id===(b.dataset.tdone||b.dataset.tcancel));if(!t)return;t.done=true;t.status=b.dataset.tdone?'done':'cancel';t.closed=Date.now();tView=null;save();buzz();toast(b.dataset.tdone?'Виконано. Збережено в історії.':'Скасовано. Збережено в історії.');render();scrollTo(0,0);return}
