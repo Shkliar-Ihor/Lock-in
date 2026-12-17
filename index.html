@@ -37,6 +37,7 @@ header h1 span{color:var(--red)}
 .hero cite{display:block;margin-top:8px;font:400 14px Inter,sans-serif;color:#ddd;text-transform:none}
 .hero{touch-action:pan-y;overflow:hidden}.hero.inR{animation:inR .35s ease-out}.hero.inL{animation:inL .35s ease-out}@keyframes inR{from{transform:translateX(40px);opacity:0}}@keyframes inL{from{transform:translateX(-40px);opacity:0}}
 .morning{border-color:var(--red);margin-top:14px}.mhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.mhead b{font:700 20px Oswald,sans-serif;text-transform:uppercase}.mhead span{color:var(--dim)}.mhead span b{color:var(--red);font-size:24px}
+.medit{min-height:34px;padding:4px 10px;font-size:13px;margin-left:auto}.mstep{display:grid;grid-template-columns:minmax(0,1fr) 64px 34px 34px 34px;gap:6px;align-items:center;margin-top:8px}.mstep input{padding:8px 10px}.mstep button{min-height:40px;padding:0;font-size:16px}
 .step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}.step .tm{font:700 20px Oswald,sans-serif}.step small{display:block;color:var(--dim);font-size:13px}.step.past{opacity:.4}.step.now .tm,.step.now b{color:var(--red)}
 .proglink{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:16px;margin-bottom:16px;border-radius:16px;background:linear-gradient(120deg,#3a0e10,#18181c);border-color:var(--red)}
 .proglink svg{color:var(--red)}.proglink b{display:block;font:700 22px Oswald,sans-serif;text-transform:uppercase}.proglink small{color:var(--dim);font-weight:400}.proglink .arr{font-size:28px;color:var(--red)}
@@ -213,7 +214,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.18',NEWS='Тренування: фігурки із заокругленими плечима.';
+const KEY='lockin.v1',VER='2.19',NEWS='Ранок: своя ціль і свої кроки — назва й хвилини.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -227,21 +228,27 @@ const day=k=>S.days[k]||(S.days[k]={});
 const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 // розрахунок назад від автобуса
-function busPlan(){const b=S.settings.bus,bus=toMin(b.time),leave=bus-b.walk-b.buf,eat=leave-b.eat,prep=eat-b.prep,cal=prep-b.cal,wake=b.cal?cal-5:prep;return{bus,leave,wake,cal,prep,eat}}
+function mSteps(){const B=S.settings.bus;if(!Array.isArray(B.steps)){B.steps=[...(B.cal?[{n:'Встати',m:5,d:'Ноги на підлогу. Склянка води.'},{n:'Зарядка',m:B.cal,d:'По підходу 10 разів — віджимання, присідання, турнік, прес.'}]:[]),{n:B.cal?'Вмитися або швидкий душ, одягнутися':'Встати, вмитися, одягнутися',m:B.prep||15},...(B.eat?[{n:'Чай і сніданок',m:B.eat}]:[])]}return B.steps}
+const isCal=x=>/зарядк/i.test(x.n);
+const goalName=()=>(S.settings.bus.goal||'Автобус').trim()||'Ціль';
+function readMorn(){const B=S.settings.bus;if(!$('#bgoal'))return;const n=(id,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(0,v)};
+ B.on=$('#bon').checked;B.goal=$('#bgoal').value.trim()||'Автобус';B.time=$('#btime').value||'06:45';B.walk=n('#bwalk',10);B.buf=n('#bbuf',5);
+ B.steps=mSteps().map((x,i)=>({...x,n:($('#mn'+i)?$('#mn'+i).value.trim():x.n)||'Крок '+(i+1),m:$('#mm'+i)?Math.min(180,n('#mm'+i,x.m)):x.m}))}
+function busPlan(){const b=S.settings.bus,bus=toMin(b.time),leave=bus-b.walk-b.buf;let t=leave;const st=mSteps().map(x=>({...x})).reverse().map(x=>{t-=x.m;x.t=t;return x}).reverse();return{bus,leave,wake:st.length?st[0].t:leave,steps:st}}
 function morningCard(){
  const b=S.settings.bus;if(!b.on)return '';
  const now=new Date(),nm=now.getHours()*60+now.getMinutes(),p=busPlan();
  const todayBus=b.days.includes(now.getDay())&&nm<p.bus+20&&nm>=p.wake-120;
-const steps=[[p.wake,'Встати',b.cal?'Ноги на підлогу. Склянка води, 5 хв прокинутись.':'Одразу ноги на підлогу.'],...(b.cal?[[p.cal,'Зарядка',b.cal+' хв: по підходу 10 разів — віджимання, присідання, турнік, прес.','cal']]:[]),[p.prep,'Вмитися або швидкий душ, одягнутися',b.prep+' хв'],[p.eat,'Чай і сніданок',b.eat+' хв спокійно, без поспіху'],[p.leave-5,'Взуватись','5 хвилин до виходу'],[p.leave,'Виходити','Йти '+b.walk+' хв, ще '+b.buf+' хв запасу'],[p.bus,'Автобус','']];
+const steps=[...p.steps.map(x=>[x.t,x.n,(x.d?x.d+' · ':'')+x.m+' хв',isCal(x)?'cal':'']),[p.leave-5,'Взуватись','5 хвилин до виходу'],[p.leave,'Виходити',(b.walk?'Дорога '+b.walk+' хв':'')+(b.buf?(b.walk?', ще ':'')+b.buf+' хв запасу':'')],[p.bus,goalName(),'']];
  if(todayBus){
 
   const next=steps.find(x=>x[0]>nm),left=next?next[0]-nm:0;
-  return `<div class="card morning"><div class="mhead"><b>Ранок</b>${next?`<span>${esc(next[1])} через <b>${left}</b> хв</span>`:'<span>Автобус уже тут</span>'}</div>
+  return `<div class="card morning"><div class="mhead"><b>Ранок</b><button class="medit" data-gomorn="1">✎ Змінити</button>${next?`<span>${esc(next[1])} через <b>${left}</b> хв</span>`:'<span>'+esc(goalName())+' — час!</span>'}</div>
   ${steps.map(x=>`<div class="step ${x[0]<=nm?'past':''} ${next&&x===next?'now':''}"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}${x[3]==='cal'?(day(dkey()).train?'<small style="color:var(--ok)">✓ Зараховано як тренування</small>':'<button data-tog="train" class="primary" style="margin-top:8px">Зробив — зарахувати тренування</button>'):''}</span></div>`).join('')}</div>`;
  }
  const tm=new Date(now);if(nm>=p.bus)tm.setDate(tm.getDate()+1);
  if(!b.days.includes(tm.getDay()))return '';
- return `<div class="card morning"><div class="mhead"><b>${nm>=p.bus?'Завтра':'Сьогодні'} автобус о ${hm(p.bus)}</b></div><p class="note" style="margin:6px 0 0">Один будильник на <b style="color:var(--ink)">${hm(p.wake)}</b>, без повторів. Вийти о ${hm(p.leave)} — і жодної гонки. Щоб виспатись (7+ год), лягай до <b style="color:var(--ink)">${hm(p.wake-420)}</b>.</p>
+ return `<div class="card morning"><div class="mhead"><b>${nm>=p.bus?'Завтра':'Сьогодні'}: ${esc(goalName())} о ${hm(p.bus)}</b><button class="medit" data-gomorn="1">✎ Змінити</button></div><p class="note" style="margin:6px 0 0">Один будильник на <b style="color:var(--ink)">${hm(p.wake)}</b>, без повторів. Вийти о ${hm(p.leave)} — і жодної гонки. Щоб виспатись (7+ год), лягай до <b style="color:var(--ink)">${hm(p.wake-420)}</b>.</p>
  ${steps.map(x=>`<div class="step"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}</span></div>`).join('')}</div>`;
 }
 const isTrain=k=>S.settings.train.includes(fromKey(k).getDay());
@@ -481,15 +488,16 @@ function settings(){
  <label for="sstudy">Навчання, хвилин на день</label><input type="number" id="sstudy" min="5" max="180" value="${S.settings.study}">
  <label>Дні тренувань</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-day="${n}" class="${S.settings.train.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
  <div class="flex" style="margin-top:12px"><button class="primary" id="sset">Зберегти</button></div>`)}
- ${acc('bus','Ранок і автобус',B.on?'Автобус о '+esc(B.time)+' · підйом о '+hm(busPlan().wake):'Вимкнено',
- `<label for="bon" style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="bon" style="width:22px;min-height:22px" ${B.on?'checked':''}> Рахувати ранок від автобуса</label>
- <h3>Автобус</h3>
- <div class="row"><div><label for="btime">Автобус у мене о</label><input type="time" id="btime" value="${esc(B.time)}"></div><div><label for="bwalk">Йти до зупинки, хв</label><input type="number" id="bwalk" min="0" max="120" value="${B.walk}"></div></div>
- <label>Дні з автобусом</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-bday="${n}" class="${B.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
- <h3>Збори</h3>
- <div class="row"><div><label for="bprep">Вмитися/душ і одягнутися, хв</label><input type="number" id="bprep" min="5" max="180" value="${B.prep}"></div><div><label for="beat">Чай і сніданок, хв</label><input type="number" id="beat" min="0" max="120" value="${B.eat}"></div></div>
- <div class="row"><div><label for="bcal">Зарядка зранку, хв</label><input type="number" id="bcal" min="0" max="90" value="${B.cal}"></div><div><label for="bbuf">Запас, хв</label><input type="number" id="bbuf" min="0" max="60" value="${B.buf}"></div></div>
- <p class="note">0 хв зарядки — пропустити її. Вставати о <b style="color:var(--ink)">${hm(busPlan().wake)}</b>, виходити о ${hm(busPlan().leave)}.</p>
+ ${acc('bus','Ранок',B.on?esc(goalName())+' о '+esc(B.time)+' · підйом о '+hm(busPlan().wake):'Вимкнено',
+ `<label for="bon" style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="bon" style="width:22px;min-height:22px" ${B.on?'checked':''}> Планувати ранок від цілі</label>
+ <h3>Ціль</h3>
+ <div class="row"><div><label for="bgoal">Що це</label><input id="bgoal" maxlength="30" value="${esc(B.goal||'Автобус')}" placeholder="Автобус, пара, робота"></div><div><label for="btime">О котрій</label><input type="time" id="btime" value="${esc(B.time)}"></div></div>
+ <div class="row"><div><label for="bwalk">Дорога, хв</label><input type="number" id="bwalk" min="0" max="180" value="${B.walk}"></div><div><label for="bbuf">Запас, хв</label><input type="number" id="bbuf" min="0" max="60" value="${B.buf}"></div></div>
+ <label>Дні</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-bday="${n}" class="${B.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
+ <h3>Кроки ранку — по порядку</h3>
+ ${mSteps().map((x,i,a)=>`<div class="mstep"><input id="mn${i}" value="${esc(x.n)}" maxlength="50" aria-label="Крок ${i+1}"><input id="mm${i}" type="number" inputmode="numeric" min="0" max="180" value="${x.m}" aria-label="Хвилин"><button data-mup="${i}" aria-label="Вище" ${i?'':'disabled style="opacity:.3"'}>▲</button><button data-mdown="${i}" aria-label="Нижче" ${i<a.length-1?'':'disabled style="opacity:.3"'}>▼</button><button data-mdel="${i}" aria-label="Прибрати">✕</button></div>`).join('')}
+ ${mSteps().length<7?'<button id="madd" style="width:100%;margin-top:8px">+ Додати крок</button>':''}
+ <p class="note">Назва і скільки хвилин. Час рахується назад від цілі. Вставати о <b style="color:var(--ink)">${hm(busPlan().wake)}</b>, виходити о ${hm(busPlan().leave)}.</p>
  <div class="flex"><button class="primary" id="bset">Зберегти</button></div>`)}
  ${acc('tasks','Доручення','Нагадувати через '+S.settings.taskRemind+' хв за замовчуванням',
  `<label for="srem">Нагадати про доручення через, хв</label><input type="number" id="srem" min="5" max="600" value="${S.settings.taskRemind}">
@@ -592,7 +600,14 @@ document.addEventListener('click',async e=>{
  if(b.dataset.del){if(!confirm('Видалити доручення назавжди?'))return;S.tasks=S.tasks.filter(x=>x.id!==b.dataset.del);tView=null;save();render();return}
  if(b.dataset.day){const n=+b.dataset.day;S.settings.train=S.settings.train.includes(n)?S.settings.train.filter(x=>x!==n):[...S.settings.train,n];save();render();return}
  if(b.dataset.bday){const n=+b.dataset.bday,B=S.settings.bus;B.days=B.days.includes(n)?B.days.filter(x=>x!==n):[...B.days,n];save();render();return}
- if(b.id==='bset'){const B=S.settings.bus,n=(id,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(0,v)};B.on=$('#bon').checked;B.time=$('#btime').value||'06:45';B.walk=n('#bwalk',10);B.prep=Math.max(5,n('#bprep',15));B.buf=n('#bbuf',5);B.eat=n('#beat',20);B.cal=n('#bcal',15);save();toast('Збережено');render();return}
+ if(b.id==='bset'){readMorn();save();toast('Збережено. Вставати о '+hm(busPlan().wake));render();return}
+ if(b.dataset.mup||b.dataset.mdown||b.dataset.mdel||b.id==='madd'){readMorn();const st=S.settings.bus.steps;
+  if(b.dataset.mup){const i=+b.dataset.mup;[st[i-1],st[i]]=[st[i],st[i-1]]}
+  if(b.dataset.mdown){const i=+b.dataset.mdown;[st[i+1],st[i]]=[st[i],st[i+1]]}
+  if(b.dataset.mdel)st.splice(+b.dataset.mdel,1);
+  if(b.id==='madd')st.push({n:'',m:10});
+  save();render();if(b.id==='madd'){const e=$('#mn'+(st.length-1));if(e)e.focus()}return}
+ if(b.dataset.gomorn){tab='set';location.hash='set';openAcc.add('bus');render();setTimeout(()=>{const d=document.querySelector('details[data-acc="bus"]');if(d)d.scrollIntoView({block:'start'})},50);return}
  if(b.id==='sset'){S.settings.sleep=$('#ssleep').value||'00:30';S.settings.study=Math.max(5,+$('#sstudy').value||20);save();toast('Збережено');render();return}
  if(b.id==='ntest0'){const L=LN();if(L){try{let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();await L.schedule({notifications:[{id:4,title:'Lock-in: тест',body:'Якщо ти це бачиш — сповіщення працюють.',...(shellOK()?{channelId:chanOf('tasks')}:{}),schedule:{at:new Date(Date.now()+1500),allowWhileIdle:true}}]});toast('Надіслано. Дозвіл: '+p.display)}catch(e){toast('Помилка: '+(e.message||e))}}return}
  if(b.id==='ndiag'){const L=LN(),o=$('#ndiagout'),out=[];const tr=async(n,f)=>{try{out.push(n+': '+JSON.stringify(await f()))}catch(e){out.push(n+': ПОМИЛКА '+(e.message||e))}};
@@ -635,7 +650,7 @@ function nativeSchedule(){clearTimeout(nsT);nsT=setTimeout(async()=>{const L=LN(
  const list=[],used=new Set(),sh=shellOK(),at=(id,title,body,sch,cat,ov)=>{const n={id,title,body,smallIcon:'ic_stat_lockin',schedule:Object.assign({allowWhileIdle:true},sch)};if(sh){n.channelId=chanOf(cat,ov);used.add(n.channelId)}list.push(n)};
  const sm=((toMin(S.settings.sleep)-30)%1440+1440)%1440;
  at(1,'Через 30 хв — телефон на зарядку','Не біля ліжка. Завтрашній ти скаже дякую.',{on:{hour:Math.floor(sm/60),minute:sm%60}},'sleep');
- const B=S.settings.bus;if(B.on){const q=busPlan();const st=[[q.wake,'Підйом','Ноги на підлогу. Автобус о '+hm(q.bus)+'.'],...(B.cal?[[q.cal,'Зарядка',B.cal+' хв: віджимання, присідання, турнік, прес.']]:[]),[q.eat,'Чай і сніданок','Час поїсти. Встигаєш спокійно.'],[q.leave-5,'Взувайся','Виходиш через 5 хвилин.'],[q.leave,'Виходь зараз','Встигаєш спокійно, без бігу.']];
+ const B=S.settings.bus;if(B.on){const q=busPlan();const st=[...q.steps.map((x,i)=>[x.t,i===0?'Підйом: '+x.n:x.n,i===0?goalName()+' о '+hm(q.bus)+'. '+x.m+' хв.':(x.d||x.m+' хв.')]),[q.leave-5,'Взувайся','Виходиш через 5 хвилин.'],[q.leave,'Виходь зараз','Встигаєш спокійно, без бігу.']].slice(-9);
   B.days.forEach(d=>st.forEach(([t,ti,bo],i)=>{const m=(t%1440+1440)%1440;at(100+d*10+i,ti,bo,{on:{weekday:d+1,hour:Math.floor(m/60),minute:m%60}},i===0?'wake':i===st.length-1?'leave':'morning')}))}
  S.tasks.filter(t=>!t.done).forEach((t,i)=>{const w=remAt(t);if(w>Date.now()+5e3)at(1000+i,'Не забудь: '+t.text,t.from?'Доручив: '+t.from:'Ти записав це раніше',{at:new Date(w)},'tasks',t.snd)});
  if(S.timer&&!S.timer.paused&&S.timer.end>Date.now()+3e3)at(2,'Навчання зараховано','Мінус одна відмовка. Так тримати.',{at:new Date(S.timer.end)},'study');
@@ -661,7 +676,7 @@ function tick(){
  const diff=target-now,nk='sleep'+k;
  if(diff<=30*60e3&&diff>0&&!S.notified[nk]&&!day(k).sleep){S.notified[nk]=1;save();notify('Через 30 хв — телефон на зарядку','Не біля ліжка. Завтрашній ти скаже дякую.')}
  const B=S.settings.bus;if(B.on&&B.days.includes(now.getDay())){const nm=now.getHours()*60+now.getMinutes(),p=busPlan(),dk=now.toDateString();
-  for(const[t,id,ti,bo]of[[p.wake,'w','Підйом','Ноги на підлогу. Автобус о '+hm(p.bus)+'.'],...(B.cal?[[p.cal,'c','Зарядка',B.cal+' хв: віджимання, присідання, турнік, прес.']]:[]),[p.eat,'e','Чай і сніданок','Час поїсти. Встигаєш спокійно.'],[p.leave-5,'s','Взувайся','Виходиш через 5 хвилин.'],[p.leave,'l','Виходь зараз','Встигаєш спокійно, без бігу.']])if(nm===t&&!S.notified[dk+id]){S.notified[dk+id]=1;save();notify(ti,bo)}
+  for(const[t,id,ti,bo]of[...p.steps.map((x,i)=>[x.t,'m'+i,i===0?'Підйом: '+x.n:x.n,i===0?goalName()+' о '+hm(p.bus)+'.':(x.d||x.m+' хв.')]),[p.leave-5,'s','Взувайся','Виходиш через 5 хвилин.'],[p.leave,'l','Виходь зараз','Встигаєш спокійно, без бігу.']])if(nm===t&&!S.notified[dk+id]){S.notified[dk+id]=1;save();notify(ti,bo)}
   if(tab==='today'&&now.getSeconds()===0)render()}
  for(const t of S.tasks)if(!t.done&&!t.reminded&&Date.now()>=remAt(t)){t.reminded=1;save();notify('Не забудь: '+t.text,t.from?'Доручив: '+t.from:'Ти записав це раніше')}
 }
