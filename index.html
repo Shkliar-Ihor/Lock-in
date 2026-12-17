@@ -213,7 +213,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.11',NEWS='Журнал: календар місяця — зараховані, часткові й пропущені дні.';
+const KEY='lockin.v1',VER='2.12',NEWS='Журнал: календар місяця згортається, як меню.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -413,9 +413,9 @@ function monthCal(){
   cells+=`<button class="mday ${st} ${k===tk?'today':''} ${k===cSel?'selc':''}" data-cday="${k}" aria-label="${dd}"><i>${dd}</i>${ic[st]||''}</button>`}
  let det='';if(cSel&&cSel.startsWith(y+'-'+String(mo+1).padStart(2,'0'))){const st=dayState(cSel,tk,first),d=S.days[cSel]||{};
   det=`<div class="mdet"><b>${fmtDate(cSel)}</b><br>${st==='fut'?'Ще не настав.':st==='none'?'До початку записів.':required(cSel).map(a=>(d[a]?'✓ ':'✕ ')+ANAME[a]).join(' · ')}</div>`}
- return `<div class="card mcal"><div class="mh"><button data-cmon="-1" aria-label="Попередній місяць">‹</button><b>${MONN[mo]} ${y}</b><button data-cmon="1" aria-label="Наступний місяць" ${cMon>=0?'disabled style="opacity:.3"':''}>›</button></div>
+ return acc('month','Місяць',MONN[mo]+' '+y+' · ✓ '+cnt.ok+' · ½ '+cnt.half+' · ✕ '+cnt.miss,`<div class="mcal" style="padding-top:12px"><div class="mh"><button data-cmon="-1" aria-label="Попередній місяць">‹</button><b>${MONN[mo]} ${y}</b><button data-cmon="1" aria-label="Наступний місяць" ${cMon>=0?'disabled style="opacity:.3"':''}>›</button></div>
  <div class="mgrid">${['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(w=>`<span class="wdh">${w}</span>`).join('')}${cells}</div>
- <div class="mleg"><span><b style="background:var(--ok)"></b>Усе виконано (${cnt.ok})</span><span><b style="background:#f2c230"></b>Частково (${cnt.half})</span><span><b style="background:var(--red)"></b>Пропущено (${cnt.miss})</span><span><b style="background:#2c2c33"></b>Ще не настав</span></div>${det}</div>`}
+ <div class="mleg"><span><b style="background:var(--ok)"></b>Усе виконано (${cnt.ok})</span><span><b style="background:#f2c230"></b>Частково (${cnt.half})</span><span><b style="background:var(--red)"></b>Пропущено (${cnt.miss})</span><span><b style="background:#2c2c33"></b>Ще не настав</span></div>${det}</div>`)}
 function log(){
  const k=dkey(),last=[];for(let i=13;i>=0;i--)last.push(shift(k,-i));
  const hrs=last.map(x=>sleepHours(S.days[x]));
@@ -430,8 +430,7 @@ function log(){
  <div class="card"><div class="bars">${hrs.map(h=>`<div class="${h>=7?'good':''}" style="height:${h?Math.min(100,h/10*100):0}%" title="${h?h.toFixed(1)+' год':'немає даних'}"></div>`).join('')}</div>
  <div class="axis">${last.map(x=>`<span>${fromKey(x).getDate()}</span>`).join('')}</div>
  <p class="note">Зелене — 7+ годин. Самопочуття після 7+ год сну: <b>${av(good)}</b>, після менше 7: <b>${av(bad)}</b> (з 5).</p></div>
- <h2>Місяць</h2>
- ${monthCal()}
+ <div style="margin-top:20px">${monthCal()}</div>
  <h2>Записи</h2>
  ${entries.length?entries.map(x=>{const d=S.days[x],h=sleepHours(d),done=required(x).filter(a=>d[a]).length;return `<div class="entry"><div class="d">${fmtDate(x)}</div><div class="m">${h?'Сон '+h.toFixed(1)+' год · ':''}${d.mood?'Самопочуття '+d.mood+'/5 · ':''}Якорі ${done}/${required(x).length}</div>${d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="note">Тут з\'являться твої дні. Почни з першого запису на вкладці «Сьогодні».</p>'}`;
 }
