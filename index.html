@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lock-in</title>
-<meta name="claude:search" content="Lock-in — особистий трекер звичок українською: три щоденні якорі (сон, навчання, тренування), журнал сну й самопочуття, список доручень і мотиваційні цитати. Темний інтерфейс з червоним акцентом, серія днів поспіль і нагорода після виконаного. Схоже на habit tracker або щоденник дисципліни.">
+<meta name="claude:search" content="Lock-in — особистий трекер звичок українською: три щоденні опори (сон, навчання, тренування), журнал сну й самопочуття, список доручень і мотиваційні цитати. Темний інтерфейс з червоним акцентом, серія днів поспіль і нагорода після виконаного. Схоже на habit tracker або щоденник дисципліни.">
 <meta name="theme-color" content="#0e0e10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="lockin-192.png">
@@ -217,7 +217,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.20',NEWS='Свої якорі: натисни «✎ Змінити» біля «Якорі дня». Зарядка — окремий якір, рахується в серію.';
+const KEY='lockin.v1',VER='2.20',NEWS='Якорі тепер «Опори». Свої опори: натисни «✎ Змінити» біля «Опори дня». Зарядка — окрема опора, рахується в серію.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -397,7 +397,7 @@ function today(){
  <div class="herowrap">${heroHTML()}</div>
  ${morningCard()}
  ${tr?`<button data-tab="gym" class="gymlink">${ICON.dumb}<span><b>Тренування сьогодні</b><small>${(G().plan[new Date().getDay()]||[]).length} вправ · записати підходи</small></span><span class="arr">›</span></button>`:''}
- <div class="h2row"><h2>Якорі дня</h2><button data-aedit="1" class="mini ${aEdit?'primary':''}">${aEdit?'Готово':'✎ Змінити'}</button></div>
+ <div class="h2row"><h2>Опори дня</h2><button data-aedit="1" class="mini ${aEdit?'primary':''}">${aEdit?'Готово':'✎ Змінити'}</button></div>
  ${aEdit?A.map(([id,ic,t,s])=>{
   if(id.startsWith('x_')&&aForm===id.slice(2))return cForm();
   const ed=id==='study'?`<span>Хвилин на день: <input type="number" id="astudy" min="5" max="180" value="${S.settings.study}" class="ain"></span>`
@@ -407,7 +407,7 @@ function today(){
   const btn=id.startsWith('x_')?`<div class="abtns"><button data-cedit="${id.slice(2)}" aria-label="Змінити">✎</button><button data-cdel="${id.slice(2)}" aria-label="Видалити">✕</button></div>`:id==='cal'?`<button data-gomorn="1">Ранок</button>`:'';
   return `<div class="anchor edit"><div class="ic">${ICON[ic]}</div><div style="min-width:0;flex:1"><b>${t}</b>${ed}</div>${btn}</div>`}).join('')
   +CUST().filter(c=>!c.del&&!custOn(k).includes(c)).map(c=>aForm===c.id?cForm():`<div class="anchor edit off"><div class="ic">${ICON.flag}</div><div style="min-width:0;flex:1"><b>${esc(c.n)}</b><span>Не сьогодні · ${[1,2,3,4,5,6,0].filter(n=>c.days.includes(n)).map(n=>WD[n]).join(' ')}</span></div><div class="abtns"><button data-cedit="${c.id}" aria-label="Змінити">✎</button><button data-cdel="${c.id}" aria-label="Видалити">✕</button></div></div>`).join('')
-  +(aForm==='new'?cForm():`<button data-cnew="1" class="addanchor">+ Додати свій якір</button>`)
+  +(aForm==='new'?cForm():`<button data-cnew="1" class="addanchor">+ Додати свою опору</button>`)
  :A.map(([id,ic,t,s,on])=>`<div class="anchor ${d[id]?'done':''} ${on?'':'off'}"><div class="ic">${ICON[ic]}</div><div><b>${t}</b><span>${s}</span></div>${on?`<button data-tog="${id}" class="${d[id]?'':'primary'}">${d[id]?'Скасувати':'Зробив'}</button>`:''}</div>`).join('')}
  ${!d.study?`<div class="card"><div class="timer ${T&&T.paused?'paused':''}" id="timer">${mm}:${ss}</div>
  ${T?`<div class="ctrl"><button id="tstop" aria-label="Скинути таймер">${ICON.stop}</button><button id="tpause" class="primary big-btn" aria-label="${T.paused?'Продовжити':'Пауза'}">${T.paused?ICON.play:ICON.pause}</button></div><p class="note" style="text-align:center">${T.paused?'Пауза. Натисни ▶, щоб продовжити.':'■ скидає таймер повністю'}</p>`
@@ -428,7 +428,7 @@ function journalForm(k){
 
 let cMon=0,cSel=null;
 const MONN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
-const ANAME={cal:'Зарядка',sleep:'Сон',study:'Навчання',train:'Тренування'};const aName=a=>ANAME[a]||((CUST().find(c=>'x_'+c.id===a)||{}).n||'Свій якір');
+const ANAME={cal:'Зарядка',sleep:'Сон',study:'Навчання',train:'Тренування'};const aName=a=>ANAME[a]||((CUST().find(c=>'x_'+c.id===a)||{}).n||'Своя опора');
 function dayState(k,tk,first){if(k>tk)return 'fut';if(!first||k<first)return 'none';const d=S.days[k]||{},r=required(k),n=r.filter(a=>d[a]).length;
  if(n===r.length)return 'ok';if(k===tk)return n?'half':'open';return n?'half':'miss'}
 function monthCal(){
@@ -460,7 +460,7 @@ function log(){
  <p class="note">Зелене — 7+ годин. Самопочуття після 7+ год сну: <b>${av(good)}</b>, після менше 7: <b>${av(bad)}</b> (з 5).</p></div>
  <div style="margin-top:20px">${monthCal()}</div>
  <h2>Записи</h2>
- ${entries.length?entries.map(x=>{const d=S.days[x],h=sleepHours(d),done=required(x).filter(a=>d[a]).length;return `<div class="entry"><div class="d">${fmtDate(x)}</div><div class="m">${h?'Сон '+h.toFixed(1)+' год · ':''}${d.mood?'Самопочуття '+d.mood+'/5 · ':''}Якорі ${done}/${required(x).length}</div>${d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="note">Тут з\'являться твої дні. Почни з першого запису на вкладці «Сьогодні».</p>'}`;
+ ${entries.length?entries.map(x=>{const d=S.days[x],h=sleepHours(d),done=required(x).filter(a=>d[a]).length;return `<div class="entry"><div class="d">${fmtDate(x)}</div><div class="m">${h?'Сон '+h.toFixed(1)+' год · ':''}${d.mood?'Самопочуття '+d.mood+'/5 · ':''}Опори ${done}/${required(x).length}</div>${d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="note">Тут з\'являться твої дні. Почни з першого запису на вкладці «Сьогодні».</p>'}`;
 }
 
 function tasks(){
@@ -488,7 +488,7 @@ function taskView(t){
 }
 
 let openAcc=new Set();let aEdit=false,aForm=null,cDraft={n:'',d:'',days:[0,1,2,3,4,5,6],streak:true};
-const cForm=()=>`<div class="anchor aform"><div style="flex:1;min-width:0"><b>${aForm==='new'?'Новий якір':'Змінити якір'}</b>
+const cForm=()=>`<div class="anchor aform"><div style="flex:1;min-width:0"><b>${aForm==='new'?'Нова опора':'Змінити опору'}</b>
  <input id="cn" maxlength="40" placeholder="Напр.: 10 віджимань, 1 сторінка книги" value="${esc(cDraft.n)}" style="margin-top:8px">
  <input id="cdsc" maxlength="60" placeholder="Опис (необов'язково)" value="${esc(cDraft.d)}" style="margin-top:8px">
  <div class="days" style="margin-top:10px">${[1,2,3,4,5,6,0].map(n=>`<button data-cday="${n}" class="${cDraft.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
@@ -601,14 +601,14 @@ document.addEventListener('click',async e=>{
  if(b.dataset.cnew){aForm='new';cDraft={n:'',d:'',days:[0,1,2,3,4,5,6],streak:true};render();setTimeout(()=>$('#cn')&&$('#cn').focus(),0);return}
  if(b.dataset.cedit){const c=CUST().find(x=>x.id===b.dataset.cedit);aForm=c.id;cDraft={n:c.n,d:c.d||'',days:[...c.days],streak:c.streak};render();return}
  if(b.id==='ccancel'){aForm=null;render();return}
- if(b.id==='cadd'){cDraftRead();if(!cDraft.n.trim()){toast('Напиши назву якоря');return}if(!cDraft.days.length){toast('Вибери хоча б один день');return}
+ if(b.id==='cadd'){cDraftRead();if(!cDraft.n.trim()){toast('Напиши назву опори');return}if(!cDraft.days.length){toast('Вибери хоча б один день');return}
   const nw={n:cDraft.n.trim(),d:cDraft.d.trim(),days:[...cDraft.days],streak:cDraft.streak},tk=dkey();
   if(aForm==='new')CUST().push({id:Date.now().toString(36),...nw,from:tk});
   else{const c=CUST().find(x=>x.id===aForm);const rule=c.days.join()!==nw.days.join()||c.streak!==nw.streak;
    if(rule&&c.from<tk){c.del=tk;const id=Date.now().toString(36),dd=S.days[tk];if(dd&&dd['x_'+c.id]){dd['x_'+id]=true;delete dd['x_'+c.id]}CUST().push({id,...nw,from:tk})}else Object.assign(c,nw)}
   aForm=null;save();toast('Збережено');render();return}
- if(b.dataset.cdel){const c=CUST().find(x=>x.id===b.dataset.cdel);if(c&&confirm('Видалити якір «'+c.n+'»? Минулі дні лишаться як були.')){if(c.from>=dkey())S.settings.custom=CUST().filter(x=>x!==c);else c.del=dkey();save();render()}return}
- if(b.dataset.tog){const d=day(k),a=b.dataset.tog;d[a]=!d[a];if(a==='sleep'&&d.sleep&&!d.bed){const n=new Date();d.bedGuess=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}save();buzz();if(d[a])toast(complete(k)?'Усі якорі на місці. Lock-in.':'Зараховано');render();return}
+ if(b.dataset.cdel){const c=CUST().find(x=>x.id===b.dataset.cdel);if(c&&confirm('Видалити опору «'+c.n+'»? Минулі дні лишаться як були.')){if(c.from>=dkey())S.settings.custom=CUST().filter(x=>x!==c);else c.del=dkey();save();render()}return}
+ if(b.dataset.tog){const d=day(k),a=b.dataset.tog;d[a]=!d[a];if(a==='sleep'&&d.sleep&&!d.bed){const n=new Date();d.bedGuess=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}save();buzz();if(d[a])toast(complete(k)?'Усі опори на місці. Lock-in.':'Зараховано');render();return}
  if(b.dataset.pick){S.pick=+b.dataset.pick;save();render();return}
  if(b.id==='tstart'){S.timer={k,end:Date.now()+(S.pick||S.settings.study)*60e3,paused:false};save();buzz();render();return}
  if(b.id==='tstop'){S.timer=null;save();buzz();toast('Таймер скинуто');render();return}
