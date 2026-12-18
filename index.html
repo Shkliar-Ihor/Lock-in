@@ -543,7 +543,7 @@ function opPage(){
  }
  return `<header class="sub"><button data-opback="1" aria-label="Назад до опор">‹</button><div><h1 style="font-size:28px">${id==='new'?'Нова опора':'Опора'}</h1></div></header>
  <div class="card tv">${body}</div>
- <button data-opback="1" style="width:100%">← До опор дня</button>`;
+ ${opEdit?'':'<button data-opback="1" style="width:100%">← До опор дня</button>'}`;
 }
 const opStart=id=>{const c=id.startsWith('x_')?CUST().find(x=>'x_'+x.id===id):null;
  oD=id==='new'?{n:'',d:'',days:[0,1,2,3,4,5,6],streak:true}:c?{n:c.n,d:c.d||'',days:[...c.days],streak:c.streak}
@@ -665,9 +665,9 @@ document.addEventListener('click',async e=>{
  if(b.dataset.aedit){aEdit=!aEdit;render();return}
  if(b.dataset.opv){opView=b.dataset.opv;opEdit=false;render();scrollTo(0,0);return}
  if(b.dataset.opnew){opView='new';opStart('new');opEdit=true;render();scrollTo(0,0);setTimeout(()=>$('#on')&&$('#on').focus(),0);return}
- if(b.dataset.opback){opView=null;opEdit=false;render();return}
+ if(b.dataset.opback){if(opEdit&&opView!=='new'){opEdit=false;render();scrollTo(0,0);return}opView=null;opEdit=false;render();toOpori();return}
  if(b.dataset.opedit){opStart(opView);opEdit=true;render();return}
- if(b.id==='ocancel'){opEdit=false;if(opView==='new')opView=null;render();return}
+ if(b.id==='ocancel'){opEdit=false;if(opView==='new'){opView=null;render();toOpori()}else{render();scrollTo(0,0)}return}
  if(b.id==='osave'){opSave();return}
  if(b.dataset.otday){opRead();const n=+b.dataset.otday;if(oD.days.includes(n)){oD.days=oD.days.filter(x=>x!==n);oD.ar.push(n)}else if(oD.ar.includes(n))oD.ar=oD.ar.filter(x=>x!==n);else oD.days.push(n);render();return}
  if(b.dataset.ofday){opRead();const n=+b.dataset.ofday,i=oD.days.indexOf(n);i<0?oD.days.push(n):oD.days.splice(i,1);render();return}
@@ -787,9 +787,10 @@ function tick(){
 }
 setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render()}});
+function toOpori(){const h=document.querySelector('.h2row');if(h)h.scrollIntoView({block:'start'})}
 function goBack(){
- if(tab==='today'&&opEdit){opEdit=false;if(opView==='new')opView=null;render();return true}
- if(tab==='today'&&opView){opView=null;render();return true}
+ if(tab==='today'&&opEdit){opEdit=false;if(opView==='new'){opView=null;render();toOpori()}else{render();scrollTo(0,0)}return true}
+ if(tab==='today'&&opView){opView=null;render();toOpori();return true}
  if(tab==='today'&&aEdit){aEdit=false;render();return true}
  if(tab==='tasks'&&tEdit){tEdit=null;render();return true}
  if(tab==='tasks'&&tView){tView=null;render();return true}
