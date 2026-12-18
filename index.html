@@ -101,6 +101,7 @@ textarea{min-height:90px;resize:vertical}
 .task .snz{min-height:32px;padding:4px 10px;margin-top:6px;font-size:13px;border-color:var(--red);color:var(--ink)}
 .task .del{background:none;border:0;color:var(--dim);padding:0 6px}
 .entry{border-left:3px solid var(--red);padding:4px 0 4px 12px;margin:14px 0}
+.ehead{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:0;text-align:left;color:inherit}.ehead .chev{color:var(--dim);transition:transform .2s;font-size:22px}.entry.open .chev{transform:rotate(90deg)}.edet{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 12px 10px;font-size:14px}.esec{padding:8px 0;border-top:1px solid var(--line)}.esec:first-child{border-top:0}.esec>b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:4px}.edet .mrow:first-of-type{border-top:0}
 .entry .d{font:700 16px Oswald,sans-serif;text-transform:uppercase}
 .entry .m{color:var(--dim);font-size:14px}
 .entry p{margin:4px 0 0;white-space:pre-wrap}
@@ -217,7 +218,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.21',NEWS='Журнал: натисни на день у календарі, щоб побачити й змінити опори.';
+const KEY='lockin.v1',VER='2.22',NEWS='Журнал: натисни на запис, щоб побачити день детально.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -430,7 +431,16 @@ function journalForm(k){
  <div class="flex" style="margin-top:10px"><button class="primary" id="savej">Зберегти</button></div></div>`;
 }
 
-let cMon=0,cSel=null;
+let cMon=0,cSel=null;const eOpen=new Set();
+function entryDetail(x){const d=S.days[x]||{},h=sleepHours(d),g=G().log[x]||{},ex=Object.entries(g).filter(([,a])=>a&&a.length);
+ const tk=S.tasks.filter(t=>t.done&&t.status!=='cancel'&&t.closed&&dkey(new Date(t.closed))===x);
+ const sec=(t,b)=>`<div class="esec"><b>${t}</b>${b}</div>`;
+ return `<div class="edet">${sec('Опори',required(x).map(a=>`<div class="mrow"><span>${esc(aName(a))}</span><button data-ptog="${a}" data-pk="${x}" class="${d[a]?'pok':'pno'}">${d[a]?'✓ Виконано':'✕ Не виконано'}</button></div>`).join(''))}
+ ${d.bed||d.wake?sec('Сон',`<div>Ліг о ${esc(d.bed||'—')} · встав о ${esc(d.wake||'—')}${h?' · <b>'+h.toFixed(1)+' год</b>':''}</div>`):''}
+ ${d.mood?sec('Самопочуття',`<div>${'●'.repeat(d.mood)}${'○'.repeat(5-d.mood)} ${d.mood}/5</div>`):''}
+ ${ex.length?sec('Тренування',ex.map(([n,a])=>`<div>${esc(n)}: ${a.map(fmtSet).join(', ')}</div>`).join('')):''}
+ ${tk.length?sec('Виконані доручення',tk.map(t=>`<div>✓ ${esc(t.title||t.text||t.n||'')}</div>`).join('')):''}
+ ${d.note?sec('Нотатка',`<p style="margin:0;white-space:pre-wrap">${esc(d.note)}</p>`):''}</div>`}
 const MONN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
 const ANAME={cal:'Зарядка',sleep:'Сон',study:'Навчання',train:'Тренування'};const aName=a=>ANAME[a]||((CUST().find(c=>'x_'+c.id===a)||{}).n||'Своя опора');
 function dayState(k,tk,first){if(k>tk)return 'fut';if(!first||k<first)return 'none';const d=S.days[k]||{},r=required(k),n=r.filter(a=>d[a]).length;
@@ -455,7 +465,7 @@ function log(){
  const moods=last.map(x=>(S.days[x]||{}).mood).filter(Boolean);
  const good=last.filter((x,i)=>hrs[i]>=7&&(S.days[x]||{}).mood).map(x=>S.days[x].mood),bad=last.filter((x,i)=>hrs[i]!=null&&hrs[i]<7&&(S.days[x]||{}).mood).map(x=>S.days[x].mood);
  const av=a=>a.length?(a.reduce((p,c)=>p+c,0)/a.length).toFixed(1):'—';
- const entries=Object.keys(S.days).sort().reverse().filter(x=>{const d=S.days[x];return d.note||d.bed||d.mood});
+ const entries=Object.keys(S.days).sort().reverse().filter(x=>x<=k&&Object.keys(S.days[x]).some(y=>y!=='bedGuess'&&S.days[x][y]));
  return `<header><div><h1>Журнал</h1><div class="date">Гортай, коли сили волі нема</div></div></header>
  <div class="stats"><div><div class="big">${streak()}</div><small>серія зараз</small></div><div><div class="big">${best()}</div><small>найкраща серія</small></div><div><div class="big">${avg?avg.toFixed(1):'—'}</div><small>год сну, 14 днів</small></div></div>
  <h2>Сон за 14 днів</h2>
@@ -464,7 +474,7 @@ function log(){
  <p class="note">Зелене — 7+ годин. Самопочуття після 7+ год сну: <b>${av(good)}</b>, після менше 7: <b>${av(bad)}</b> (з 5).</p></div>
  <div style="margin-top:20px">${monthCal()}</div>
  <h2>Записи</h2>
- ${entries.length?entries.map(x=>{const d=S.days[x],h=sleepHours(d),done=required(x).filter(a=>d[a]).length;return `<div class="entry"><div class="d">${fmtDate(x)}</div><div class="m">${h?'Сон '+h.toFixed(1)+' год · ':''}${d.mood?'Самопочуття '+d.mood+'/5 · ':''}Опори ${done}/${required(x).length}</div>${d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="note">Тут з\'являться твої дні. Почни з першого запису на вкладці «Сьогодні».</p>'}`;
+ ${entries.length?entries.map(x=>{const d=S.days[x],h=sleepHours(d),done=required(x).filter(a=>d[a]).length,op=eOpen.has(x);return `<div class="entry ${op?'open':''}"><button class="ehead" data-eopen="${x}"><div><div class="d">${fmtDate(x)}</div><div class="m">${h?'Сон '+h.toFixed(1)+' год · ':''}${d.mood?'Самопочуття '+d.mood+'/5 · ':''}Опори ${done}/${required(x).length}</div></div><span class="chev">›</span></button>${op?entryDetail(x):d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="note">Тут з\'являться твої дні. Почни з першого запису на вкладці «Сьогодні».</p>'}`;
 }
 
 function tasks(){
@@ -612,7 +622,8 @@ document.addEventListener('click',async e=>{
    if(rule&&c.from<tk){c.del=tk;const id=Date.now().toString(36),dd=S.days[tk];if(dd&&dd['x_'+c.id]){dd['x_'+id]=true;delete dd['x_'+c.id]}CUST().push({id,...nw,from:tk})}else Object.assign(c,nw)}
   aForm=null;save();toast('Збережено');render();return}
  if(b.dataset.cdel){const c=CUST().find(x=>x.id===b.dataset.cdel);if(c&&confirm('Видалити опору «'+c.n+'»? Минулі дні лишаться як були.')){if(c.from>=dkey())S.settings.custom=CUST().filter(x=>x!==c);else c.del=dkey();save();render()}return}
- if(b.dataset.ptog&&cSel&&cSel<=dkey()){const d=day(cSel),a=b.dataset.ptog;d[a]=!d[a];save();buzz();toast(complete(cSel)?'День зараховано':'Змінено');render();return}
+ if(b.dataset.eopen){const x=b.dataset.eopen;eOpen.has(x)?eOpen.delete(x):eOpen.add(x);render();return}
+ if(b.dataset.ptog){const pk=b.dataset.pk||cSel;if(!pk||pk>dkey())return;const d=day(pk),a=b.dataset.ptog;d[a]=!d[a];save();buzz();toast(complete(pk)?'День зараховано':'Змінено');render();return}
  if(b.dataset.tog){const d=day(k),a=b.dataset.tog;d[a]=!d[a];if(a==='sleep'&&d.sleep&&!d.bed){const n=new Date();d.bedGuess=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}save();buzz();if(d[a])toast(complete(k)?'Усі опори на місці. Lock-in.':'Зараховано');render();return}
  if(b.dataset.pick){S.pick=+b.dataset.pick;save();render();return}
  if(b.id==='tstart'){S.timer={k,end:Date.now()+(S.pick||S.settings.study)*60e3,paused:false};save();buzz();render();return}
