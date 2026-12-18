@@ -263,6 +263,7 @@ const syncRule=()=>{const H=rules(),r=curRule(),L=H[H.length-1],tk=dkey();if(L.t
 const isTrain=k=>ruleAt(k).train.includes(fromKey(k).getDay());
 const CUST=()=>S.settings.custom||(S.settings.custom=[]);
 const custOn=k=>CUST().filter(c=>k>=c.from&&(!c.del||k<c.del)&&c.days.includes(fromKey(k).getDay()));
+if(S.pick){S.settings.study=S.pick;delete S.pick}
 const calReq=k=>ruleAt(k).cal.includes(fromKey(k).getDay());
 const required=k=>(calReq(k)?['cal']:[]).concat(['sleep','study']).concat(isTrain(k)?['train']:[]).concat(custOn(k).filter(c=>c.streak).map(c=>'x_'+c.id));
 const complete=k=>{const d=S.days[k]||{};return required(k).every(a=>d[a])};
@@ -386,13 +387,13 @@ function today(){
  if(opView)return opPage();
  const k=dkey(),d=day(k),y=S.days[shift(k,-1)]||{},q=QUOTES[qi%QUOTES.length],img=S.images.length?S.images[ii%S.images.length]:null;
  const st=streak(),tr=isTrain(k);
- const T=S.timer&&S.timer.k===k?S.timer:null,pick=S.pick||S.settings.study;
+ const T=S.timer&&S.timer.k===k?S.timer:null,pick=S.settings.study;
  const left=T?(T.paused?T.left:Math.max(0,T.end-Date.now())):pick*60e3;
  const mm=String(Math.floor(left/60e3)).padStart(2,'0'),ss=String(Math.floor(left%60e3/1e3)).padStart(2,'0');
  const A=[
   ...(calStep()?[['cal','bolt',nm('cal'),calStep().m+' хв зранку',true]]:[]),
   ['train','dumb',nm('train'),tr?'Сьогодні день тренування':'Сьогодні відпочинок',tr],
-  ['study','book',nm('study'),'Таймер без телефону',true],
+  ['study','book',nm('study'),`${S.settings.study} хвилин без телефону`,true],
   ...custOn(k).map(c=>['x_'+c.id,'flag',esc(c.n),(c.d?esc(c.d)+' · ':'')+(c.streak?'впливає на серію':'не впливає на серію'),true]),
   ['sleep','moon',nm('sleep'),`Телефон на зарядку о ${S.settings.sleep}, не біля ліжка`,true]
  ];
@@ -410,7 +411,7 @@ function today(){
  :A.map(([id,ic,t,s,on])=>`<div class="anchor ${d[id]?'done':''} ${on?'':'off'}"><div class="ic">${ICON[ic]}</div><div><b>${t}</b><span>${s}</span></div>${on?`<button data-tog="${id}" class="${d[id]?'':'primary'}">${d[id]?'Скасувати':'Зробив'}</button>`:''}</div>`).join('')}
  ${!d.study?`<div class="card"><div class="timer ${T&&T.paused?'paused':''}" id="timer">${mm}:${ss}</div>
  ${T?`<div class="ctrl"><button id="tstop" aria-label="Скинути таймер">${ICON.stop}</button><button id="tpause" class="primary big-btn" aria-label="${T.paused?'Продовжити':'Пауза'}">${T.paused?ICON.play:ICON.pause}</button></div><p class="note" style="text-align:center">${T.paused?'Пауза. Натисни ▶, щоб продовжити.':'■ скидає таймер повністю'}</p>`
- :`<div class="chips">${[10,15,20,30,45,60].map(n=>`<button data-pick="${n}" class="${n===pick?'sel':''}">${n} хв</button>`).join('')}</div>
+ :`<div class="chips">${[...new Set([10,15,20,30,45,60,pick])].sort((a,b)=>a-b).map(n=>`<button data-pick="${n}" class="${n===pick?'sel':''}">${n} хв</button>`).join('')}</div>
  <div class="flex" style="margin-top:10px"><button id="tstart" class="primary" style="flex:1">${ICON.play} Старт навчання</button></div><p class="note">Таймер сам позначить навчання, коли час вийде.</p>`}</div>`:''}
  <div class="reward ${unlocked?'on':''}">${ICON.game}<div><div class="big">${unlocked?'Гра розблокована':'Гра заблокована'}</div><div class="note">${unlocked?'Заслужив. Грай без почуття провини.':'Ще треба: '+need.join(', ')}</div></div></div>
  <h2>Журнал дня</h2>
@@ -500,7 +501,7 @@ const BN={cal:'Зарядка',train:'Тренування',study:'Навчан�
 const nm=id=>esc((S.settings.names||{})[id]||BN[id]);
 const daysStr=a=>a.length===7?'Щодня':[1,2,3,4,5,6,0].filter(n=>a.includes(n)).map(n=>WD[n]).join(' ');
 const opSum=id=>{if(id==='cal'){const c=mSteps().find(isCal);return (c?c.m+' хв · ':'')+daysStr(S.settings.bus.days)+' · у плані ранку'}
- if(id==='train')return daysStr(S.settings.train);if(id==='study')return 'Таймер без телефону, час вибираєш перед стартом';if(id==='sleep')return 'Телефон на зарядку о '+esc(S.settings.sleep);
+ if(id==='train')return daysStr(S.settings.train);if(id==='study')return 'Таймер '+S.settings.study+' хв без телефону';if(id==='sleep')return 'Телефон на зарядку о '+esc(S.settings.sleep);
  const c=CUST().find(x=>'x_'+x.id===id);return c?daysStr(c.days)+(c.streak?' · впливає на серію':' · не впливає на серію'):''};
 const opRow=(id,ic,t,pre='')=>`<button class="anchor arow" data-opv="${id}"><div class="ic">${ICON[ic]}</div><div><b>${t}</b><span>${pre}${opSum(id)}</span></div><span class="chev">›</span></button>`;
 const opDays=()=>`<div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-ofday="${n}" class="${oD.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>`;
@@ -514,7 +515,7 @@ function opPage(){
   body=`<label for="on">Назва</label><input id="on" maxlength="40" value="${esc(oD.n)}" placeholder="${isC?'Напр.: 10 віджимань, 1 сторінка книги':''}">
   ${isC?`<label for="odsc">Опис (необов'язково)</label><input id="odsc" maxlength="60" value="${esc(oD.d)}">
    <label>Дні</label>${opDays()}<label class="chk"><input type="checkbox" id="ostreak" ${oD.streak?'checked':''}> Впливає на серію</label>`
-  :id==='study'?`<p class="note">Скільки хвилин — вибираєш на таймері перед стартом.</p>`
+  :id==='study'?`<label for="ostudy">Таймер, хвилин</label><input type="number" id="ostudy" min="1" max="240" value="${oD.study}"><p class="note">Цей час одразу стане на таймері під «Опорами дня». Його можна змінити й кнопками на самому таймері.</p>`
   :id==='sleep'?`<label for="osleep">Телефон на зарядку о</label><input type="time" id="osleep" value="${esc(oD.sleep)}">`
   :id==='train'?`<label>Дні тренувань</label>${opDays()}`
   :`<p class="note">Тривалість і дні зарядки задаються в плані ранку.</p>`}
@@ -542,6 +543,7 @@ function opSave(){opRead();const id=opView,tk=dkey();
    if(rule&&c.from<tk){c.del=tk;const nid=Date.now().toString(36),dd=S.days[tk];if(dd&&dd['x_'+c.id]){dd['x_'+nid]=true;delete dd['x_'+c.id]}CUST().push({id:nid,...nw,from:tk});opView='x_'+nid}else Object.assign(c,nw)}
  }else{const N=S.settings.names||(S.settings.names={}),n=oD.n.trim();if(n&&n!==BN[id])N[id]=n;else delete N[id];
   
+  if(id==='study'){S.settings.study=Math.min(240,Math.max(1,Math.round(+oD.study)||20));delete S.pick}
   if(id==='sleep'&&oD.sleep)S.settings.sleep=oD.sleep;
   if(id==='train'){S.settings.train=[...oD.days]}}
  opEdit=false;save();toast('Збережено');render()}
@@ -653,8 +655,8 @@ document.addEventListener('click',async e=>{
  if(b.dataset.eopen){const x=b.dataset.eopen;eOpen.has(x)?eOpen.delete(x):eOpen.add(x);render();return}
  if(b.dataset.ptog){const pk=b.dataset.pk||cSel;if(!pk||pk>dkey())return;const d=day(pk),a=b.dataset.ptog;d[a]=!d[a];save();buzz();toast(complete(pk)?'День зараховано':'Змінено');render();return}
  if(b.dataset.tog){const d=day(k),a=b.dataset.tog;d[a]=!d[a];if(a==='sleep'&&d.sleep&&!d.bed){const n=new Date();d.bedGuess=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}save();buzz();if(d[a])toast(complete(k)?'Усі опори на місці. Lock-in.':'Зараховано');render();return}
- if(b.dataset.pick){S.pick=+b.dataset.pick;save();render();return}
- if(b.id==='tstart'){S.timer={k,end:Date.now()+(S.pick||S.settings.study)*60e3,paused:false};save();buzz();render();return}
+ if(b.dataset.pick){S.settings.study=+b.dataset.pick;delete S.pick;save();render();return}
+ if(b.id==='tstart'){S.timer={k,end:Date.now()+S.settings.study*60e3,paused:false};save();buzz();render();return}
  if(b.id==='tstop'){S.timer=null;save();buzz();toast('Таймер скинуто');render();return}
  if(b.id==='tpause'){const T=S.timer;if(!T)return;if(T.paused){T.end=Date.now()+T.left;T.paused=false}else{T.left=Math.max(0,T.end-Date.now());T.paused=true}save();buzz();render();return}
  if(b.dataset.mood){const d=day(k);d.mood=+b.dataset.mood;save();document.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('sel',x===b));return}
