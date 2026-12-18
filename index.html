@@ -218,7 +218,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.23',NEWS='Жест «назад» повертає на крок назад у застосунку (потрібна нова версія Lock-in.apk).';
+const KEY='lockin.v1',VER='2.23',NEWS='Сон, навчання і тренування налаштовуються в опорах дня. Жест «назад» — з новим Lock-in.apk.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -298,7 +298,7 @@ function gym(){
  const strip=days.map(d=>{const k=ckey(d),t=S.settings.train.includes(d.getDay()),done=g.log[k]&&Object.values(g.log[k]).some(a=>a.length);
   return `<button data-gday="${k}" class="wd ${t?'tr':'rest'} ${k===gSel?'sel':''} ${k===tk?'today':''}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><i>${done?'✓':''}</i></button>`}).join('');
  const free=g.ex.filter(e=>!plan.includes(e));
- const body=!isT?`<div class="card"><p class="note" style="margin:0">День відпочинку. Відновлення — теж частина прогресу.</p><p class="note">Дні тренувань міняються в Налаштуваннях.</p></div>`:
+ const body=!isT?`<div class="card"><p class="note" style="margin:0">День відпочинку. Відновлення — теж частина прогресу.</p><p class="note">Дні тренувань міняються на головній: «Опори дня» → «✎ Змінити» → Тренування.</p></div>`:
  `${plan.map((ex,i)=>{const sets=log[ex]||[],p=prev(ex);return `<div class="card ex"><div class="exh"><b>${esc(ex)}</b>${gEdit?`<button class="del" data-gdelex="${i}" aria-label="Прибрати вправу">✕</button>`:''}</div>
   ${p?`<small class="note">Минулого разу: ${p.map(fmtSet).join(', ')}</small>`:''}
   <div class="sets">${sets.map((s,j)=>`<span class="set">${j+1}. ${fmtSet(s)}<button data-gdelset="${i}|${j}" aria-label="Видалити підхід">✕</button></span>`).join('')}</div>
@@ -392,7 +392,7 @@ function today(){
  const A=[
   ...(calStep()?[['cal','bolt',nm('cal'),calStep().m+' хв зранку',true]]:[]),
   ['train','dumb',nm('train'),tr?'Сьогодні день тренування':'Сьогодні відпочинок',tr],
-  ['study','book',nm('study'),`${S.settings.study} хвилин без телефону`,true],
+  ['study','book',nm('study'),'Таймер без телефону',true],
   ...custOn(k).map(c=>['x_'+c.id,'flag',esc(c.n),(c.d?esc(c.d)+' · ':'')+(c.streak?'впливає на серію':'не впливає на серію'),true]),
   ['sleep','moon',nm('sleep'),`Телефон на зарядку о ${S.settings.sleep}, не біля ліжка`,true]
  ];
@@ -500,7 +500,7 @@ const BN={cal:'Зарядка',train:'Тренування',study:'Навчан�
 const nm=id=>esc((S.settings.names||{})[id]||BN[id]);
 const daysStr=a=>a.length===7?'Щодня':[1,2,3,4,5,6,0].filter(n=>a.includes(n)).map(n=>WD[n]).join(' ');
 const opSum=id=>{if(id==='cal'){const c=mSteps().find(isCal);return (c?c.m+' хв · ':'')+daysStr(S.settings.bus.days)+' · у плані ранку'}
- if(id==='train')return daysStr(S.settings.train);if(id==='study')return S.settings.study+' хв на день без телефону';if(id==='sleep')return 'Телефон на зарядку о '+esc(S.settings.sleep);
+ if(id==='train')return daysStr(S.settings.train);if(id==='study')return 'Таймер без телефону, час вибираєш перед стартом';if(id==='sleep')return 'Телефон на зарядку о '+esc(S.settings.sleep);
  const c=CUST().find(x=>'x_'+x.id===id);return c?daysStr(c.days)+(c.streak?' · впливає на серію':' · не впливає на серію'):''};
 const opRow=(id,ic,t,pre='')=>`<button class="anchor arow" data-opv="${id}"><div class="ic">${ICON[ic]}</div><div><b>${t}</b><span>${pre}${opSum(id)}</span></div><span class="chev">›</span></button>`;
 const opDays=()=>`<div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-ofday="${n}" class="${oD.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>`;
@@ -514,7 +514,7 @@ function opPage(){
   body=`<label for="on">Назва</label><input id="on" maxlength="40" value="${esc(oD.n)}" placeholder="${isC?'Напр.: 10 віджимань, 1 сторінка книги':''}">
   ${isC?`<label for="odsc">Опис (необов'язково)</label><input id="odsc" maxlength="60" value="${esc(oD.d)}">
    <label>Дні</label>${opDays()}<label class="chk"><input type="checkbox" id="ostreak" ${oD.streak?'checked':''}> Впливає на серію</label>`
-  :id==='study'?`<label for="ostudy">Хвилин на день</label><input type="number" id="ostudy" min="5" max="180" value="${oD.study}">`
+  :id==='study'?`<p class="note">Скільки хвилин — вибираєш на таймері перед стартом.</p>`
   :id==='sleep'?`<label for="osleep">Телефон на зарядку о</label><input type="time" id="osleep" value="${esc(oD.sleep)}">`
   :id==='train'?`<label>Дні тренувань</label>${opDays()}`
   :`<p class="note">Тривалість і дні зарядки задаються в плані ранку.</p>`}
@@ -541,7 +541,7 @@ function opSave(){opRead();const id=opView,tk=dkey();
   else{const c=CUST().find(x=>'x_'+x.id===id);const rule=c.days.join()!==nw.days.join()||c.streak!==nw.streak;
    if(rule&&c.from<tk){c.del=tk;const nid=Date.now().toString(36),dd=S.days[tk];if(dd&&dd['x_'+c.id]){dd['x_'+nid]=true;delete dd['x_'+c.id]}CUST().push({id:nid,...nw,from:tk});opView='x_'+nid}else Object.assign(c,nw)}
  }else{const N=S.settings.names||(S.settings.names={}),n=oD.n.trim();if(n&&n!==BN[id])N[id]=n;else delete N[id];
-  if(id==='study')S.settings.study=Math.min(180,Math.max(5,+oD.study||20));
+  
   if(id==='sleep'&&oD.sleep)S.settings.sleep=oD.sleep;
   if(id==='train'){S.settings.train=[...oD.days]}}
  opEdit=false;save();toast('Збережено');render()}
@@ -559,11 +559,6 @@ function settings(){
  ${!isApp()?'<p class="note">Свої звуки працюють у версії для Android (.apk). Тут можна лише прослухати.</p>':''}
  <p class="note">Гучність тут — частка від гучності сповіщень телефона.</p>`;
  return `<header><div><h1>Налаштування</h1></div></header>
- ${acc('day','Режим дня','Сон о '+esc(S.settings.sleep)+' · навчання '+S.settings.study+' хв · тренування '+trainDays,
- `<label for="ssleep">Телефон на зарядку о</label><input type="time" id="ssleep" value="${esc(S.settings.sleep)}">
- <label for="sstudy">Навчання, хвилин на день</label><input type="number" id="sstudy" min="5" max="180" value="${S.settings.study}">
- <label>Дні тренувань</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-day="${n}" class="${S.settings.train.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
- <div class="flex" style="margin-top:12px"><button class="primary" id="sset">Зберегти</button></div>`)}
  ${acc('bus','Ранок',B.on?esc(goalName())+' о '+esc(B.time)+' · підйом о '+hm(busPlan().wake):'Вимкнено',
  `<label for="bon" style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="bon" style="width:22px;min-height:22px" ${B.on?'checked':''}> Планувати ранок від цілі</label>
  <h3>Ціль</h3>
