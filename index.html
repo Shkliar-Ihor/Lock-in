@@ -162,6 +162,7 @@ nav .badge{background:var(--red);color:#fff;border-radius:9px;font-size:11px;pad
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={
+ bolt:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  moon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>',
  book:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
  dumb:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></svg>',
@@ -214,7 +215,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.20',NEWS='Ранок: яскрава кнопка «Зробив зарядку», зарядка не рахується як тренування.';
+const KEY='lockin.v1',VER='2.20',NEWS='Зарядка — окремий якір; порядок: зарядка, тренування, навчання, сон.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -230,6 +231,7 @@ const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'
 // розрахунок назад від автобуса
 function mSteps(){const B=S.settings.bus;if(!Array.isArray(B.steps)){B.steps=[...(B.cal?[{n:'Встати',m:5,d:'Ноги на підлогу. Склянка води.'},{n:'Зарядка',m:B.cal,d:'По підходу 10 разів — віджимання, присідання, турнік, прес.'}]:[]),{n:B.cal?'Вмитися або швидкий душ, одягнутися':'Встати, вмитися, одягнутися',m:B.prep||15},...(B.eat?[{n:'Чай і сніданок',m:B.eat}]:[])]}return B.steps}
 const isCal=x=>/зарядк/i.test(x.n);
+const calStep=()=>{const B=S.settings.bus;return B.on&&B.days.includes(new Date(Date.now()-5*3600e3).getDay())?mSteps().find(isCal):null};
 const goalName=()=>(S.settings.bus.goal||'Автобус').trim()||'Ціль';
 function readMorn(){const B=S.settings.bus;if(!$('#bgoal'))return;const n=(id,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(0,v)};
  B.on=$('#bon').checked;B.goal=$('#bgoal').value.trim()||'Автобус';B.time=$('#btime').value||'06:45';B.walk=n('#bwalk',10);B.buf=n('#bbuf',5);
@@ -377,9 +379,10 @@ function today(){
  const left=T?(T.paused?T.left:Math.max(0,T.end-Date.now())):pick*60e3;
  const mm=String(Math.floor(left/60e3)).padStart(2,'0'),ss=String(Math.floor(left%60e3/1e3)).padStart(2,'0');
  const A=[
-  ['sleep','moon','Сон',`Телефон на зарядку о ${S.settings.sleep}, не біля ліжка`,true],
+  ...(calStep()?[['cal','bolt','Зарядка',calStep().m+' хв зранку · не впливає на серію',true]]:[]),
+  ['train','dumb','Тренування',tr?'Сьогодні день тренування':'Сьогодні відпочинок',tr],
   ['study','book','Навчання',`${S.settings.study} хвилин без телефону`,true],
-  ['train','dumb','Тренування',tr?'Сьогодні день тренування':'Сьогодні відпочинок',tr]
+  ['sleep','moon','Сон',`Телефон на зарядку о ${S.settings.sleep}, не біля ліжка`,true]
  ];
  const unlocked=d.study&&(!tr||d.train);
  const need=[];if(!d.study)need.push('навчання');if(tr&&!d.train)need.push('тренування');
