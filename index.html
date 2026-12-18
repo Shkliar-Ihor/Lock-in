@@ -217,7 +217,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.20',NEWS='Свої якорі: натисни «✎ Змінити» біля «Якорі дня». Зарядка — окремий якір.';
+const KEY='lockin.v1',VER='2.20',NEWS='Свої якорі: натисни «✎ Змінити» біля «Якорі дня». Зарядка — окремий якір, рахується в серію.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -258,7 +258,8 @@ const steps=[...p.steps.map(x=>[x.t,x.n,(x.d?x.d+' · ':'')+x.m+' хв',isCal(x)
 const isTrain=k=>S.settings.train.includes(fromKey(k).getDay());
 const CUST=()=>S.settings.custom||(S.settings.custom=[]);
 const custOn=k=>CUST().filter(c=>k>=c.from&&(!c.del||k<c.del)&&c.days.includes(fromKey(k).getDay()));
-const required=k=>['sleep','study'].concat(isTrain(k)?['train']:[]).concat(custOn(k).filter(c=>c.streak).map(c=>'x_'+c.id));
+const calReq=k=>{if(!S.settings.calFrom){S.settings.calFrom=dkey();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}const B=S.settings.bus;return k>=S.settings.calFrom&&B.on&&B.days.includes(fromKey(k).getDay())&&!!mSteps().find(isCal)};
+const required=k=>(calReq(k)?['cal']:[]).concat(['sleep','study']).concat(isTrain(k)?['train']:[]).concat(custOn(k).filter(c=>c.streak).map(c=>'x_'+c.id));
 const complete=k=>{const d=S.days[k]||{};return required(k).every(a=>d[a])};
 const fmtDate=k=>{const d=fromKey(k);return WD[d.getDay()]+', '+d.getDate()+' '+MONTHS[d.getMonth()]};
 function streak(){let k=dkey(),n=0;if(!complete(k))k=shift(k,-1);while(complete(k)){n++;k=shift(k,-1)}return n}
@@ -383,7 +384,7 @@ function today(){
  const left=T?(T.paused?T.left:Math.max(0,T.end-Date.now())):pick*60e3;
  const mm=String(Math.floor(left/60e3)).padStart(2,'0'),ss=String(Math.floor(left%60e3/1e3)).padStart(2,'0');
  const A=[
-  ...(calStep()?[['cal','bolt','Зарядка',calStep().m+' хв зранку · не впливає на серію',true]]:[]),
+  ...(calStep()?[['cal','bolt','Зарядка',calStep().m+' хв зранку',true]]:[]),
   ['train','dumb','Тренування',tr?'Сьогодні день тренування':'Сьогодні відпочинок',tr],
   ['study','book','Навчання',`${S.settings.study} хвилин без телефону`,true],
   ...custOn(k).map(c=>['x_'+c.id,'flag',esc(c.n),(c.d?esc(c.d)+' · ':'')+(c.streak?'впливає на серію':'не впливає на серію'),true]),
@@ -427,7 +428,7 @@ function journalForm(k){
 
 let cMon=0,cSel=null;
 const MONN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
-const ANAME={sleep:'Сон',study:'Навчання',train:'Тренування'};const aName=a=>ANAME[a]||((CUST().find(c=>'x_'+c.id===a)||{}).n||'Свій якір');
+const ANAME={cal:'Зарядка',sleep:'Сон',study:'Навчання',train:'Тренування'};const aName=a=>ANAME[a]||((CUST().find(c=>'x_'+c.id===a)||{}).n||'Свій якір');
 function dayState(k,tk,first){if(k>tk)return 'fut';if(!first||k<first)return 'none';const d=S.days[k]||{},r=required(k),n=r.filter(a=>d[a]).length;
  if(n===r.length)return 'ok';if(k===tk)return n?'half':'open';return n?'half':'miss'}
 function monthCal(){
