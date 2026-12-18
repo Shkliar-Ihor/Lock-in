@@ -38,7 +38,7 @@ header h1 span{color:var(--red)}
 .hero{touch-action:pan-y;overflow:hidden}.hero.inR{animation:inR .35s ease-out}.hero.inL{animation:inL .35s ease-out}@keyframes inR{from{transform:translateX(40px);opacity:0}}@keyframes inL{from{transform:translateX(-40px);opacity:0}}
 .morning{border-color:var(--red);margin-top:14px}.mhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.mhead b{font:700 20px Oswald,sans-serif;text-transform:uppercase}.mhead span{color:var(--dim)}.mhead span b{color:var(--red);font-size:24px}
 .medit{min-height:34px;padding:4px 10px;font-size:13px;margin-left:auto}.mstep{display:grid;grid-template-columns:minmax(0,1fr) 64px 34px 34px 34px;gap:6px;align-items:center;margin-top:8px}.mstep input{padding:8px 10px}.mstep button{min-height:40px;padding:0;font-size:16px}
-.step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}.step .tm{font:700 20px Oswald,sans-serif}.step small{display:block;color:var(--dim);font-size:13px}.step.past{opacity:.4}.step.now .tm,.step.now b{color:var(--red)}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}.step .tm{font:700 20px Oswald,sans-serif}.step small{display:block;color:var(--dim);font-size:13px}.step.past .tm,.step.past b,.step.past small{opacity:.4}.step .calb{margin-top:8px;opacity:1}.step.now .tm,.step.now b{color:var(--red)}
 .proglink{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:16px;margin-bottom:16px;border-radius:16px;background:linear-gradient(120deg,#3a0e10,#18181c);border-color:var(--red)}
 .proglink svg{color:var(--red)}.proglink b{display:block;font:700 22px Oswald,sans-serif;text-transform:uppercase}.proglink small{color:var(--dim);font-weight:400}.proglink .arr{font-size:28px;color:var(--red)}
 header.sub{justify-content:flex-start}header.sub button{width:48px;height:48px;padding:0;font-size:28px;border-radius:50%}
@@ -214,7 +214,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.19',NEWS='Ранок: своя ціль і свої кроки — назва й хвилини.';
+const KEY='lockin.v1',VER='2.20',NEWS='Ранок: яскрава кнопка «Зробив зарядку», зарядка не рахується як тренування.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -244,7 +244,7 @@ const steps=[...p.steps.map(x=>[x.t,x.n,(x.d?x.d+' · ':'')+x.m+' хв',isCal(x)
 
   const next=steps.find(x=>x[0]>nm),left=next?next[0]-nm:0;
   return `<div class="card morning"><div class="mhead"><b>Ранок</b><button class="medit" data-gomorn="1">✎ Змінити</button>${next?`<span>${esc(next[1])} через <b>${left}</b> хв</span>`:'<span>'+esc(goalName())+' — час!</span>'}</div>
-  ${steps.map(x=>`<div class="step ${x[0]<=nm?'past':''} ${next&&x===next?'now':''}"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}${x[3]==='cal'?(day(dkey()).train?'<small style="color:var(--ok)">✓ Зараховано як тренування</small>':'<button data-tog="train" class="primary" style="margin-top:8px">Зробив — зарахувати тренування</button>'):''}</span></div>`).join('')}</div>`;
+  ${steps.map(x=>`<div class="step ${x[0]<=nm?'past':''} ${next&&x===next?'now':''}"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}${x[3]==='cal'?(day(dkey()).cal?'<small style="color:var(--ok);opacity:1">✓ Зарядку зроблено</small>':'<button data-calz="1" class="okb calb">Зробив зарядку</button>'):''}</span></div>`).join('')}</div>`;
  }
  const tm=new Date(now);if(nm>=p.bus)tm.setDate(tm.getDate()+1);
  if(!b.days.includes(tm.getDay()))return '';
@@ -607,6 +607,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.mdel)st.splice(+b.dataset.mdel,1);
   if(b.id==='madd')st.push({n:'',m:10});
   save();render();if(b.id==='madd'){const e=$('#mn'+(st.length-1));if(e)e.focus()}return}
+ if(b.dataset.calz){day(dkey()).cal=true;save();buzz();toast('Зарядку зроблено. Ранок пішов.');render();return}
  if(b.dataset.gomorn){tab='set';location.hash='set';openAcc.add('bus');render();setTimeout(()=>{const d=document.querySelector('details[data-acc="bus"]');if(d)d.scrollIntoView({block:'start'})},50);return}
  if(b.id==='sset'){S.settings.sleep=$('#ssleep').value||'00:30';S.settings.study=Math.max(5,+$('#sstudy').value||20);save();toast('Збережено');render();return}
  if(b.id==='ntest0'){const L=LN();if(L){try{let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();await L.schedule({notifications:[{id:4,title:'Lock-in: тест',body:'Якщо ти це бачиш — сповіщення працюють.',...(shellOK()?{channelId:chanOf('tasks')}:{}),schedule:{at:new Date(Date.now()+1500),allowWhileIdle:true}}]});toast('Надіслано. Дозвіл: '+p.display)}catch(e){toast('Помилка: '+(e.message||e))}}return}
