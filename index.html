@@ -218,7 +218,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.22',NEWS='Журнал: натисни на запис, щоб побачити день. Опори: «✎ Змінити» → натисни на опору.';
+const KEY='lockin.v1',VER='2.23',NEWS='Жест «назад» повертає на крок назад у застосунку (потрібна нова версія Lock-in.apk).';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -770,6 +770,16 @@ function tick(){
 }
 setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render()}});
+function goBack(){
+ if(tab==='today'&&opEdit){opEdit=false;if(opView==='new')opView=null;render();return true}
+ if(tab==='today'&&opView){opView=null;render();return true}
+ if(tab==='today'&&aEdit){aEdit=false;render();return true}
+ if(tab==='tasks'&&tEdit){tEdit=null;render();return true}
+ if(tab==='tasks'&&tView){tView=null;render();return true}
+ if(tab==='gym'&&gView){gView='';render();return true}
+ if(tab!=='today'){tab='today';history.replaceState(null,'','#today');render();scrollTo(0,0);return true}
+ return false}
+(()=>{const C=window.Capacitor,A=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App;if(A)A.addListener('backButton',()=>{if(!goBack())A.minimizeApp()})})();
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab){tab=t;render()}});
 if(!TABS.some(x=>x[0]===tab))tab='today';
 try{const pv=localStorage.getItem('lockin.ver');if(pv!==VER){localStorage.setItem('lockin.ver',VER);if(pv)setTimeout(()=>toast('Оновлено до версії '+VER+': '+NEWS),400)}}catch(e){}
