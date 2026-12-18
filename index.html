@@ -49,6 +49,9 @@ header.sub{justify-content:flex-start}header.sub button{width:48px;height:48px;p
 .dlist{margin-top:12px}.drow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;border-radius:14px;border:1px solid var(--line)}
 .drow .dd{font:700 26px Oswald,sans-serif;text-align:center}.drow b{display:block;font-size:16px}.drow small{color:var(--dim);font-weight:400}.drow em{color:var(--ok);font-style:normal}
 .drow.tr{background:#2a0d0f;border-color:var(--red)}.drow.tr .dd{color:var(--red)}.drow.rest{background:#17171b;color:var(--dim);padding:6px 14px}.drow.rest .dd{font-size:20px}
+.drow.ar{background:#0f2420;border-color:#2fb39a;grid-template-columns:48px minmax(0,1fr) 44px 14px}.drow.ar .dd{color:#2fb39a}.drow.ar small{color:#8fd3c4}
+.arbox{background:#0f2420;border:1px solid #2fb39a;border-radius:14px;padding:12px 14px;margin:-2px 0 10px}.arbox h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8fd3c4}.arx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #1f3d37}.arbox h4+.arx{border-top:0}.arx small{color:var(--dim);display:block;font-size:13px}.arx button{padding:7px 12px;font-size:14px}.arx .on{background:var(--ok);border-color:var(--ok);color:#0e0e10}.arbox .addset{flex-direction:column}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin:6px 0 10px}.leg b{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .drow.today{box-shadow:inset 0 0 0 4px var(--ink)}.drow .fig{color:#6d6a66;display:grid;place-items:center}.drow.today .fig{color:#a9a59f}.drow.tr,.drow.rest{grid-template-columns:48px minmax(0,1fr) 44px 14px}.drow .arr{width:14px;text-align:center}.drow.rest .fig svg{width:42px;height:42px}.drow .arr{font-size:20px;color:var(--dim)}.drow.open{border-bottom-left-radius:4px;border-bottom-right-radius:4px}
 .dbody{margin:-4px 0 14px;padding:12px 0 0}
 .addset .f{flex:1;margin:0;color:var(--dim)}.addset .f small{display:block;font-size:12px;margin-bottom:2px}.addset button{align-self:flex-end}
@@ -122,7 +125,7 @@ textarea{min-height:90px;resize:vertical}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .stats .big{font-size:30px}.stats small{color:var(--dim);font-size:13px}
 .h2row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.h2row .mini{padding:7px 14px;font-size:14px;margin-top:16px}.arow{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.arow .chev{color:var(--dim);font-size:24px;padding:0 4px}.opic{width:44px;height:44px;border-radius:12px;background:#24242a;display:inline-flex;align-items:center;justify-content:center;flex:none}.addanchor{width:100%;padding:14px;border-style:dashed;margin:4px 0 20px}.chk{display:flex;align-items:center;gap:10px;margin-top:14px}.chk input{width:20px;height:20px;margin:0;accent-color:var(--red)}
-.days{display:flex;gap:6px;flex-wrap:wrap}.days button{flex:1;min-width:40px;padding:8px 0}.days button.sel{background:var(--red);border-color:var(--red);color:#fff}
+.days{display:flex;gap:6px;flex-wrap:wrap}.days button{flex:1;min-width:40px;padding:8px 0}.days button.ar{background:#0f2420;border-color:#2fb39a;color:#8fd3c4}.days button.sel{background:var(--red);border-color:var(--red);color:#fff}
 .note{color:var(--dim);font-size:14px}
 .imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.imgs div{position:relative}.imgs img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}
 .imgs button{position:absolute;top:2px;right:2px;min-height:0;padding:2px 7px;font-size:12px;background:#000a;border:0}
@@ -218,7 +221,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.23',NEWS='Сон, навчання і тренування налаштовуються в опорах дня. Жест «назад» — з новим Lock-in.apk.';
+const KEY='lockin.v1',VER='2.24',NEWS='Активний відпочинок: легкі вправи в дні між тренуваннями. Дні — в опорі «Тренування».';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -281,6 +284,10 @@ const DEF_EX=['Жим лежачи','Присідання зі штангою','
 function G(){if(!S.gym)S.gym={ex:DEF_EX.slice(),plan:{1:['Жим лежачи','Підйом штанги на біцепс',"Згинання зап'ясть (передпліччя)"],3:[],5:[]},log:{}};return S.gym}
 const ckey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const FIG_REST='<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="7.4" r="4.2"/><path d="M21.4 11.5c0 1 .2 1.6.6 2.1M26.6 11.5c0 1-.2 1.6-.6 2.1"/><path d="M22 13.6c-2.8-.2-5.6.4-7.4 2-2 1.8-2.6 4.6-1.8 7"/><path d="M26 13.6c2.8-.2 5.6.4 7.4 2 2 1.8 2.6 4.6 1.8 7"/><path d="M16.4 15.2c-.6 2 0 3.8 1.6 5"/><path d="M31.6 15.2c.6 2 0 3.8-1.6 5"/><path d="M12.8 22.6l-.8 3.4-3.6 6"/><path d="M18 20.2l-.4 5.2-3.6 6.6"/><path d="M35.2 22.6l.8 3.4 3.6 6"/><path d="M30 20.2l.4 5.2 3.6 6.6"/><path d="M18 20.2l1 6.2c3.4 1.3 6.6 1.3 10 0l1-6.2"/><path d="M24 17.2v6.4"/><path d="M19.8 18.8c1.4.8 2.8.9 4.2.4 1.4.5 2.8.4 4.2-.4"/><circle cx="10.8" cy="33" r="2.2"/><circle cx="37.2" cy="33" r="2.2"/><path d="M19 26.4c-1.2 1.2-1.6 2.6-1.4 4h12.8c.2-1.4-.2-2.8-1.4-4"/><path d="M8.6 35.2c-3 1.4-3 4.4.6 5.4 4.8 1.2 10.4 1.2 14.8.2 4.4 1 10 1 14.8-.2 3.6-1 3.6-4 .6-5.4"/><path d="M17.6 30.4c-2.6.4-4.6 1.2-5.6 2.2"/><path d="M30.4 30.4c2.6.4 4.6 1.2 5.6 2.2"/><path d="M14.6 37.4c3.4-.6 6.6.2 9.4 1.6 2.8-1.4 6-2.2 9.4-1.6"/></svg>';
+const FIG_AR='<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32.8 15.4c1.6-4.2 5-7 8.4-6.8 2.4.2 3 2.6 1.6 4.6-2 3-5.4 5.4-9.6 6.4"/><path d="M39.4 9.2c-1.8-1.4-3.6-3-4.6-4.6-.6-1 0-2.2 1-2.4.8-.2 1.6 0 2.2.8 1.8 2 3.6 4 4.6 6.2"/><circle cx="33.4" cy="3.4" r="2.3"/><path d="M15.2 15.2c-3.2.8-6 3.2-7 6.4-.6 1.8.8 2.8 2.4 2 2.6-1.2 4.6-3.4 5.8-5.8"/><path d="M10.2 22.6c2.8.6 5.8 1.6 8.2 2.6 1.2.5 1.2 2.2-.2 2.2-3-.2-6-.8-8.4-1.6"/><circle cx="24" cy="7.2" r="4.2"/><path d="M21.4 11.3c0 1 .2 1.6.6 2.1M26.6 11.3c0 1-.2 1.6-.6 2.1"/><path d="M22 13.4c-2.6-.2-5.2.4-6.8 1.8"/><path d="M26 13.4c2.6-.2 5.2.4 6.8 1.8"/><path d="M15.2 15.2c-.4 1.8.2 3.4 1.8 4.4"/><path d="M32.8 15.2c.4 1.8-.2 3.4-1.8 4.4"/><path d="M17 19.6l1.8 7.4c3.4 1.4 7 1.4 10.4 0l1.8-7.4"/><path d="M24 17v7"/><path d="M19.6 18.4c1.5.9 3 1 4.4.5 1.4.5 2.9.4 4.4-.5"/><path d="M18.8 27l-.6 4.2h11.6l-.6-4.2"/><path d="M18.2 31.2l-.8 7.6 1.4 6.4h3.2l.2-6.4 1-7.6"/><path d="M29.8 31.2l.8 7.6-1.4 6.4h-3.2l-.2-6.4-1-7.6"/></svg>';
+const AR=()=>S.settings.arDays||(S.settings.arDays=[]);
+const ARP=()=>{const g=G();if(!g.ar)g.ar=[{n:'Шия',d:'згинання лежачи на краю ліжка'},{n:'Передпліччя',d:"згинання зап'ясть"},{n:'Прес',d:'скручування'}];if(!g.arLog)g.arLog={};return g};
+let arNew=false;
 const FIG_TRAIN='<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="7.2" r="4.2"/><path d="M21.4 11.3c0 1 .2 1.6.6 2.1M26.6 11.3c0 1-.2 1.6-.6 2.1"/><path d="M22 13.4c-2.6-.2-5.2.4-6.8 1.8-1.8-.4-3.6 0-4.9 1.2-1.6 1.5-2.1 3.6-1.5 5.4"/><path d="M26 13.4c2.6-.2 5.2.4 6.8 1.8 1.8-.4 3.6 0 4.9 1.2 1.6 1.5 2.1 3.6 1.5 5.4"/><path d="M15.2 15.2c-.4 1.8.2 3.4 1.8 4.4"/><path d="M32.8 15.2c.4 1.8-.2 3.4-1.8 4.4"/><path d="M8.8 21.8c1.6.2 3-.4 4-1.4 1.4.4 2.8.2 4.2-.8"/><path d="M39.2 21.8c-1.6.2-3-.4-4-1.4-1.4.4-2.8.2-4.2-.8"/><path d="M9 21.6 7.2 11.6M12.6 20.6l.6-8.8"/><path d="M39 21.6l1.8-10M35.4 20.6l-.6-8.8"/><circle cx="10" cy="9.4" r="2.8"/><circle cx="38" cy="9.4" r="2.8"/><path d="M17 19.6l1.8 7.4c3.4 1.4 7 1.4 10.4 0l1.8-7.4"/><path d="M24 17v7"/><path d="M19.6 18.4c1.5.9 3 1 4.4.5 1.4.5 2.9.4 4.4-.5"/><path d="M18.8 27l-.6 4.2h11.6l-.6-4.2"/><path d="M18.2 31.2l-.8 7.6 1.4 6.4h3.2l.2-6.4 1-7.6"/><path d="M29.8 31.2l.8 7.6-1.4 6.4h-3.2l-.2-6.4-1-7.6"/></svg>';
 const WDF=['Неділя','Понеділок','Вівторок','Середа','Четвер',"П'ятниця",'Субота'];
 const fmtSet=([w,r])=>w?`${w} кг × ${r}`:`× ${r}`;
@@ -292,7 +299,7 @@ function gym(){
  const days=[...Array(7)].map((_,i)=>new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i));
  if(!gSel)gSel='none';
  const gClosed=gSel==='none';
- if(!gClosed&&!days.some(d=>ckey(d)===gSel&&S.settings.train.includes(d.getDay()))){const t=days.find(d=>S.settings.train.includes(d.getDay()));gSel=ckey(t||days[0])}
+ if(!gClosed&&!days.some(d=>ckey(d)===gSel&&(S.settings.train.includes(d.getDay())||AR().includes(d.getDay())))){const t=days.find(d=>S.settings.train.includes(d.getDay()));gSel=ckey(t||days[0])}
  const sel=days.find(d=>ckey(d)===gSel)||days.find(d=>S.settings.train.includes(d.getDay()))||days[0],wd=sel.getDay(),isT=S.settings.train.includes(wd);
  const plan=g.plan[wd]||[],log=g.log[gSel]||{};
  const prev=ex=>{const ks=Object.keys(g.log).filter(k=>k<gSel&&g.log[k][ex]&&g.log[k][ex].length).sort();const k=ks.pop();return k?g.log[k][ex]:null};
@@ -313,8 +320,15 @@ function gym(){
  <button id="gopen" class="proglink"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="14" width="4.5" height="7" rx="1"/><rect x="9.75" y="9" width="4.5" height="12" rx="1"/><rect x="16.5" y="3" width="4.5" height="18" rx="1"/></svg><span><b>Графік прогресу</b><small>Сила по кожній вправі</small></span><span class="arr">›</span></button>
  <div class="wnav"><button data-gwk="-1" aria-label="Попередній тиждень">‹</button><span>${gWeek===0?'Цей тиждень':gWeek===-1?'Минулий тиждень':gWeek===1?'Наступний тиждень':range(days)}</span><button data-gwk="1" aria-label="Наступний тиждень">›</button></div>
  ${gWeek?'<button data-gwk="0" class="thisweek">До поточного тижня</button>':''}
+ <div class="leg"><span><b style="background:var(--red)"></b>Тренування</span><span><b style="background:#2fb39a"></b>Активний відпочинок</span><span><b style="background:#2c2c33"></b>Відпочинок</span></div>
  <div class="dlist">${days.map(d=>{const k=ckey(d),t=S.settings.train.includes(d.getDay()),n=(g.plan[d.getDay()]||[]).length,done=g.log[k]&&Object.values(g.log[k]).some(a=>a.length),open=!gClosed&&k===gSel&&t;
   return t?`<button data-gday="${k}" class="drow tr ${open?'open':''} ${k===tk?'today':''}"><span class="dd">${d.getDate()}</span><span><b>${WDF[d.getDay()]}</b><small>${n} вправ${done?' · <em>✓ зроблено</em>':''}</small></span><span class="fig">${FIG_TRAIN}</span><span class="arr">${open?'⌃':'⌄'}</span></button>${open?`<div class="dbody">${body}</div>`:''}`
+  :AR().includes(d.getDay())?(()=>{const A=ARP(),L=A.arLog[k]||{},dn=A.ar.filter(x=>L[x.n]).length,op=!gClosed&&k===gSel;
+   return `<button data-gday="${k}" class="drow ar ${op?'open':''} ${k===tk?'today':''}"><span class="dd">${d.getDate()}</span><span><b>${WDF[d.getDay()]}</b><small>активний відпочинок · ${dn}/${A.ar.length}${dn&&dn===A.ar.length?' ✓':''}</small></span><span class="fig">${FIG_AR}</span><span class="arr">${op?'⌃':'⌄'}</span></button>${op?`<div class="arbox"><h4>Легкі вправи</h4>
+   ${A.ar.map((x,i)=>`<div class="arx"><span>${esc(x.n)}${x.d?`<small>${esc(x.d)}</small>`:''}</span><span class="arb">${gEdit?`<button data-ardel="${i}" aria-label="Прибрати">✕</button>`:`<button data-arx="${k}|${i}" class="${L[x.n]?'on':''}">${L[x.n]?'✓ Зроблено':'Зробив'}</button>`}</span></div>`).join('')}
+   ${gEdit?(arNew?`<div class="addset" style="margin-top:8px"><input id="arn" placeholder="Назва вправи" maxlength="40"><input id="ard" placeholder="Як / скільки (необов'язково)" maxlength="60"></div><div class="row" style="margin-top:8px"><button class="primary" id="arok">Додати</button><button id="arx">Скасувати</button></div>`:`<button id="aradd" style="width:100%;margin-top:8px;border-style:dashed">+ Додати вправу</button>`):''}
+   <button id="gedit" style="width:100%;margin-top:10px">${gEdit?'Готово':'Змінити вправи'}</button>
+   <p class="note" style="margin:8px 0 0">Не впливає на серію — це бонус.</p></div>`:''}`})()
   :`<div class="drow rest ${k===tk?'today':''}"><span class="dd">${d.getDate()}</span><span><b>${WDF[d.getDay()]}</b><small>відпочинок</small></span><span class="fig">${FIG_REST}</span><span class="arr"></span></div>`}).join('')}</div>
 `;
 }
@@ -501,7 +515,7 @@ const BN={cal:'Зарядка',train:'Тренування',study:'Навчан�
 const nm=id=>esc((S.settings.names||{})[id]||BN[id]);
 const daysStr=a=>a.length===7?'Щодня':[1,2,3,4,5,6,0].filter(n=>a.includes(n)).map(n=>WD[n]).join(' ');
 const opSum=id=>{if(id==='cal'){const c=mSteps().find(isCal);return (c?c.m+' хв · ':'')+daysStr(S.settings.bus.days)+' · у плані ранку'}
- if(id==='train')return daysStr(S.settings.train);if(id==='study')return 'Таймер '+S.settings.study+' хв без телефону';if(id==='sleep')return 'Телефон на зарядку о '+esc(S.settings.sleep);
+ if(id==='train')return daysStr(S.settings.train)+(AR().length?' · активний відпочинок: '+daysStr(AR()):'');if(id==='study')return 'Таймер '+S.settings.study+' хв без телефону';if(id==='sleep')return 'Телефон на зарядку о '+esc(S.settings.sleep);
  const c=CUST().find(x=>'x_'+x.id===id);return c?daysStr(c.days)+(c.streak?' · впливає на серію':' · не впливає на серію'):''};
 const opRow=(id,ic,t,pre='')=>`<button class="anchor arow" data-opv="${id}"><div class="ic">${ICON[ic]}</div><div><b>${t}</b><span>${pre}${opSum(id)}</span></div><span class="chev">›</span></button>`;
 const opDays=()=>`<div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-ofday="${n}" class="${oD.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>`;
@@ -517,7 +531,7 @@ function opPage(){
    <label>Дні</label>${opDays()}<label class="chk"><input type="checkbox" id="ostreak" ${oD.streak?'checked':''}> Впливає на серію</label>`
   :id==='study'?`<label for="ostudy">Таймер, хвилин</label><input type="number" id="ostudy" min="1" max="240" value="${oD.study}"><p class="note">Цей час одразу стане на таймері під «Опорами дня». Його можна змінити й кнопками на самому таймері.</p>`
   :id==='sleep'?`<label for="osleep">Телефон на зарядку о</label><input type="time" id="osleep" value="${esc(oD.sleep)}">`
-  :id==='train'?`<label>Дні тренувань</label>${opDays()}`
+  :id==='train'?`<label>Дні — натискай, щоб перемикати</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-otday="${n}" class="${oD.days.includes(n)?'sel':oD.ar.includes(n)?'ar':''}">${WD[n]}</button>`).join('')}</div><p class="note">Одне натискання — <b style="color:var(--red)">тренування</b>, друге — <b style="color:#2fb39a">активний відпочинок</b>, третє — відпочинок.</p>`
   :`<p class="note">Тривалість і дні зарядки задаються в плані ранку.</p>`}
   <div class="row" style="margin-top:16px"><button class="primary" id="osave">Зберегти</button><button id="ocancel">Скасувати</button></div>`;
  }else{
@@ -533,7 +547,7 @@ function opPage(){
 }
 const opStart=id=>{const c=id.startsWith('x_')?CUST().find(x=>'x_'+x.id===id):null;
  oD=id==='new'?{n:'',d:'',days:[0,1,2,3,4,5,6],streak:true}:c?{n:c.n,d:c.d||'',days:[...c.days],streak:c.streak}
- :{n:(S.settings.names||{})[id]||BN[id],days:[...S.settings.train],study:S.settings.study,sleep:S.settings.sleep}};
+ :{n:(S.settings.names||{})[id]||BN[id],days:[...S.settings.train],ar:[...AR()],study:S.settings.study,sleep:S.settings.sleep}};
 const opRead=()=>{const q=x=>document.getElementById(x);if(q('on'))oD.n=q('on').value;if(q('odsc'))oD.d=q('odsc').value;if(q('ostreak'))oD.streak=q('ostreak').checked;if(q('ostudy'))oD.study=q('ostudy').value;if(q('osleep'))oD.sleep=q('osleep').value};
 function opSave(){opRead();const id=opView,tk=dkey();
  if(id==='new'||id.startsWith('x_')){if(!oD.n.trim()){toast('Напиши назву опори');return}if(!oD.days.length){toast('Вибери хоча б один день');return}
@@ -545,7 +559,7 @@ function opSave(){opRead();const id=opView,tk=dkey();
   
   if(id==='study'){S.settings.study=Math.min(240,Math.max(1,Math.round(+oD.study)||20));delete S.pick}
   if(id==='sleep'&&oD.sleep)S.settings.sleep=oD.sleep;
-  if(id==='train'){S.settings.train=[...oD.days]}}
+  if(id==='train'){S.settings.train=[...oD.days];S.settings.arDays=oD.ar.filter(n=>!oD.days.includes(n))}}
  opEdit=false;save();toast('Збережено');render()}
 const acc=(id,title,sub,body)=>`<details class="acc" data-acc="${id}" ${openAcc.has(id)?'open':''}><summary><div><b>${title}</b><small>${sub}</small></div><span class="chev">›</span></summary><div class="accb">${body}</div></details>`;
 function settings(){
@@ -643,6 +657,11 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='tfor
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const k=dkey();
  if(b.dataset.tab){opView=null;opEdit=false;if(b.dataset.tab==='gym'){gView='';gSel='none'}if(b.dataset.tab==='tasks'){tView=null;tEdit=null}tab=b.dataset.tab;location.hash=tab;render();scrollTo(0,0);return}
+ if(b.dataset.arx){const [k,i]=b.dataset.arx.split('|'),A=ARP(),x=A.ar[+i],L=A.arLog[k]||(A.arLog[k]={});L[x.n]=!L[x.n];save();buzz();render();return}
+ if(b.dataset.ardel){const A=ARP(),x=A.ar[+b.dataset.ardel];if(confirm('Прибрати «'+x.n+'» з активного відпочинку?')){A.ar.splice(+b.dataset.ardel,1);save();render()}return}
+ if(b.id==='aradd'){arNew=true;render();setTimeout(()=>$('#arn')&&$('#arn').focus(),0);return}
+ if(b.id==='arx'){arNew=false;render();return}
+ if(b.id==='arok'){const n=$('#arn').value.trim();if(!n){toast('Напиши назву вправи');return}const A=ARP();if(A.ar.some(x=>x.n===n)){toast('Така вправа вже є');return}A.ar.push({n,d:$('#ard').value.trim()});arNew=false;save();render();return}
  if(b.dataset.aedit){aEdit=!aEdit;render();return}
  if(b.dataset.opv){opView=b.dataset.opv;opEdit=false;render();scrollTo(0,0);return}
  if(b.dataset.opnew){opView='new';opStart('new');opEdit=true;render();scrollTo(0,0);setTimeout(()=>$('#on')&&$('#on').focus(),0);return}
@@ -650,6 +669,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.opedit){opStart(opView);opEdit=true;render();return}
  if(b.id==='ocancel'){opEdit=false;if(opView==='new')opView=null;render();return}
  if(b.id==='osave'){opSave();return}
+ if(b.dataset.otday){opRead();const n=+b.dataset.otday;if(oD.days.includes(n)){oD.days=oD.days.filter(x=>x!==n);oD.ar.push(n)}else if(oD.ar.includes(n))oD.ar=oD.ar.filter(x=>x!==n);else oD.days.push(n);render();return}
  if(b.dataset.ofday){opRead();const n=+b.dataset.ofday,i=oD.days.indexOf(n);i<0?oD.days.push(n):oD.days.splice(i,1);render();return}
  if(b.dataset.cdel){const c=CUST().find(x=>x.id===b.dataset.cdel);if(c&&confirm('Видалити опору «'+c.n+'»? Минулі дні лишаться як були.')){opView=null;opEdit=false;if(c.from>=dkey())S.settings.custom=CUST().filter(x=>x!==c);else c.del=dkey();save();render()}return}
  if(b.dataset.eopen){const x=b.dataset.eopen;eOpen.has(x)?eOpen.delete(x):eOpen.add(x);render();return}
