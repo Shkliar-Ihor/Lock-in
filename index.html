@@ -115,7 +115,7 @@ textarea{min-height:90px;resize:vertical}
 .mday.none{background:none;border:1px dashed var(--line);color:#0000}.mday.none i{color:var(--dim)}.mday.open{background:#24242a;outline:2px solid var(--ink);color:#0000}.mday.open i{color:var(--ink)}
 .mday.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.mday.selc{outline:3px solid #fff;outline-offset:1px}
 .mleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--dim)}.mleg span{display:inline-flex;align-items:center;gap:6px}.mleg b{width:14px;height:14px;border-radius:4px;display:inline-block}
-.mdet{margin-top:12px;padding:10px 12px;border-radius:10px;background:#24242a;font-size:14px}
+.mdet{margin-top:12px;padding:10px 12px;border-radius:10px;background:#24242a;font-size:14px}.mdet small{display:block;color:var(--dim);margin:2px 0 6px}.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.mrow button{padding:7px 12px;font-size:14px;min-width:138px}.mrow .pok{background:var(--ok);border-color:var(--ok);color:#0e0e10}.mrow .pno{color:var(--red)}
 .axis{display:flex;gap:4px;font-size:11px;color:var(--dim)}.axis span{flex:1;text-align:center}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -217,7 +217,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.20',NEWS='Якорі тепер «Опори». Свої опори: натисни «✎ Змінити» біля «Опори дня». Зарядка — окрема опора, рахується в серію.';
+const KEY='lockin.v1',VER='2.21',NEWS='Журнал: натисни на день у календарі, щоб побачити й змінити опори.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -440,7 +440,7 @@ function monthCal(){
  for(let dd=1;dd<=dim;dd++){const k=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),st=dayState(k,tk,first);if(cnt[st]!==undefined)cnt[st]++;
   cells+=`<button class="mday ${st} ${k===tk?'today':''} ${k===cSel?'selc':''}" data-cday="${k}" aria-label="${dd}"><i>${dd}</i>${ic[st]||''}</button>`}
  let det='';if(cSel&&cSel.startsWith(y+'-'+String(mo+1).padStart(2,'0'))){const st=dayState(cSel,tk,first),d=S.days[cSel]||{};
-  det=`<div class="mdet"><b>${fmtDate(cSel)}</b><br>${st==='fut'?'Ще не настав.':st==='none'?'До початку записів.':required(cSel).map(a=>(d[a]?'✓ ':'✕ ')+esc(aName(a))).join(' · ')}</div>`}
+  det=`<div class="mdet"><b>${fmtDate(cSel)}</b>${st==='fut'?'<br>Ще не настав.':`<small>Натисни, щоб змінити</small>`+required(cSel).map(a=>`<div class="mrow"><span>${esc(aName(a))}</span><button data-ptog="${a}" class="${d[a]?'pok':'pno'}">${d[a]?'✓ Виконано':'✕ Не виконано'}</button></div>`).join('')}</div>`}
  return acc('month','Місяць',MONN[mo]+' '+y+' · ✓ '+cnt.ok+' · ½ '+cnt.half+' · ✕ '+cnt.miss,`<div class="mcal" style="padding-top:12px"><div class="mh"><button data-cmon="-1" aria-label="Попередній місяць">‹</button><b>${MONN[mo]} ${y}</b><button data-cmon="1" aria-label="Наступний місяць" ${cMon>=0?'disabled style="opacity:.3"':''}>›</button></div>
  <div class="mgrid">${['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(w=>`<span class="wdh">${w}</span>`).join('')}${cells}</div>
  <div class="mleg"><span><b style="background:var(--ok)"></b>Усе виконано (${cnt.ok})</span><span><b style="background:#f2c230"></b>Частково (${cnt.half})</span><span><b style="background:var(--red)"></b>Пропущено (${cnt.miss})</span><span><b style="background:#2c2c33"></b>Ще не настав</span></div>${det}</div>`)}
@@ -491,7 +491,7 @@ let openAcc=new Set();let aEdit=false,aForm=null,cDraft={n:'',d:'',days:[0,1,2,3
 const cForm=()=>`<div class="anchor aform"><div style="flex:1;min-width:0"><b>${aForm==='new'?'Нова опора':'Змінити опору'}</b>
  <input id="cn" maxlength="40" placeholder="Напр.: 10 віджимань, 1 сторінка книги" value="${esc(cDraft.n)}" style="margin-top:8px">
  <input id="cdsc" maxlength="60" placeholder="Опис (необов'язково)" value="${esc(cDraft.d)}" style="margin-top:8px">
- <div class="days" style="margin-top:10px">${[1,2,3,4,5,6,0].map(n=>`<button data-cday="${n}" class="${cDraft.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
+ <div class="days" style="margin-top:10px">${[1,2,3,4,5,6,0].map(n=>`<button data-cfday="${n}" class="${cDraft.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
  <label class="chk"><input type="checkbox" id="cstreak" ${cDraft.streak?'checked':''}> Впливає на серію</label>
  <div class="flex" style="margin-top:12px"><button class="primary" id="cadd">Зберегти</button><button id="ccancel">Скасувати</button></div></div></div>`;const cDraftRead=()=>{const q=id=>document.getElementById(id);if(q('cn')){cDraft.n=q('cn').value;cDraft.d=q('cdsc').value;cDraft.streak=q('cstreak').checked}};
 const acc=(id,title,sub,body)=>`<details class="acc" data-acc="${id}" ${openAcc.has(id)?'open':''}><summary><div><b>${title}</b><small>${sub}</small></div><span class="chev">›</span></summary><div class="accb">${body}</div></details>`;
@@ -596,7 +596,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='tfor
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const k=dkey();
  if(b.dataset.tab){if(b.dataset.tab==='gym'){gView='';gSel='none'}if(b.dataset.tab==='tasks'){tView=null;tEdit=null}tab=b.dataset.tab;location.hash=tab;render();scrollTo(0,0);return}
- if(b.dataset.cday){cDraftRead();const n=+b.dataset.cday,i=cDraft.days.indexOf(n);i<0?cDraft.days.push(n):cDraft.days.splice(i,1);render();return}
+ if(b.dataset.cfday){cDraftRead();const n=+b.dataset.cfday,i=cDraft.days.indexOf(n);i<0?cDraft.days.push(n):cDraft.days.splice(i,1);render();return}
  if(b.dataset.aedit){aEdit=!aEdit;aForm=null;render();return}
  if(b.dataset.cnew){aForm='new';cDraft={n:'',d:'',days:[0,1,2,3,4,5,6],streak:true};render();setTimeout(()=>$('#cn')&&$('#cn').focus(),0);return}
  if(b.dataset.cedit){const c=CUST().find(x=>x.id===b.dataset.cedit);aForm=c.id;cDraft={n:c.n,d:c.d||'',days:[...c.days],streak:c.streak};render();return}
@@ -608,6 +608,7 @@ document.addEventListener('click',async e=>{
    if(rule&&c.from<tk){c.del=tk;const id=Date.now().toString(36),dd=S.days[tk];if(dd&&dd['x_'+c.id]){dd['x_'+id]=true;delete dd['x_'+c.id]}CUST().push({id,...nw,from:tk})}else Object.assign(c,nw)}
   aForm=null;save();toast('Збережено');render();return}
  if(b.dataset.cdel){const c=CUST().find(x=>x.id===b.dataset.cdel);if(c&&confirm('Видалити опору «'+c.n+'»? Минулі дні лишаться як були.')){if(c.from>=dkey())S.settings.custom=CUST().filter(x=>x!==c);else c.del=dkey();save();render()}return}
+ if(b.dataset.ptog&&cSel&&cSel<=dkey()){const d=day(cSel),a=b.dataset.ptog;d[a]=!d[a];save();buzz();toast(complete(cSel)?'День зараховано':'Змінено');render();return}
  if(b.dataset.tog){const d=day(k),a=b.dataset.tog;d[a]=!d[a];if(a==='sleep'&&d.sleep&&!d.bed){const n=new Date();d.bedGuess=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}save();buzz();if(d[a])toast(complete(k)?'Усі опори на місці. Lock-in.':'Зараховано');render();return}
  if(b.dataset.pick){S.pick=+b.dataset.pick;save();render();return}
  if(b.id==='tstart'){S.timer={k,end:Date.now()+(S.pick||S.settings.study)*60e3,paused:false};save();buzz();render();return}
