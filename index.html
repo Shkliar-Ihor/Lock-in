@@ -120,6 +120,7 @@ textarea{min-height:90px;resize:vertical}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .stats .big{font-size:30px}.stats small{color:var(--dim);font-size:13px}
+.cust{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.cust>div{flex:1;min-width:0}.cust b{display:block}.cust small{color:var(--dim);font-size:13px}.cust button{padding:6px 12px}.chk{display:flex;align-items:center;gap:10px;margin-top:14px}.chk input{width:20px;height:20px;margin:0;accent-color:var(--red)}
 .days{display:flex;gap:6px;flex-wrap:wrap}.days button{flex:1;min-width:40px;padding:8px 0}.days button.sel{background:var(--red);border-color:var(--red);color:#fff}
 .note{color:var(--dim);font-size:14px}
 .imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.imgs div{position:relative}.imgs img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}
@@ -162,6 +163,7 @@ nav .badge{background:var(--red);color:#fff;border-radius:9px;font-size:11px;pad
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={
+ flag:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>',
  bolt:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  moon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>',
  book:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
@@ -215,7 +217,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.20',NEWS='Зарядка — окремий якір; порядок: зарядка, тренування, навчання, сон.';
+const KEY='lockin.v1',VER='2.20',NEWS='Свої якорі: додай маленький крок у Налаштуваннях. Зарядка — окремий якір.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -254,7 +256,9 @@ const steps=[...p.steps.map(x=>[x.t,x.n,(x.d?x.d+' · ':'')+x.m+' хв',isCal(x)
  ${steps.map(x=>`<div class="step"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}</span></div>`).join('')}</div>`;
 }
 const isTrain=k=>S.settings.train.includes(fromKey(k).getDay());
-const required=k=>['sleep','study'].concat(isTrain(k)?['train']:[]);
+const CUST=()=>S.settings.custom||(S.settings.custom=[]);
+const custOn=k=>CUST().filter(c=>k>=c.from&&(!c.del||k<c.del)&&c.days.includes(fromKey(k).getDay()));
+const required=k=>['sleep','study'].concat(isTrain(k)?['train']:[]).concat(custOn(k).filter(c=>c.streak).map(c=>'x_'+c.id));
 const complete=k=>{const d=S.days[k]||{};return required(k).every(a=>d[a])};
 const fmtDate=k=>{const d=fromKey(k);return WD[d.getDay()]+', '+d.getDate()+' '+MONTHS[d.getMonth()]};
 function streak(){let k=dkey(),n=0;if(!complete(k))k=shift(k,-1);while(complete(k)){n++;k=shift(k,-1)}return n}
@@ -382,6 +386,7 @@ function today(){
   ...(calStep()?[['cal','bolt','Зарядка',calStep().m+' хв зранку · не впливає на серію',true]]:[]),
   ['train','dumb','Тренування',tr?'Сьогодні день тренування':'Сьогодні відпочинок',tr],
   ['study','book','Навчання',`${S.settings.study} хвилин без телефону`,true],
+  ...custOn(k).map(c=>['x_'+c.id,'flag',esc(c.n),(c.d?esc(c.d)+' · ':'')+(c.streak?'впливає на серію':'не впливає на серію'),true]),
   ['sleep','moon','Сон',`Телефон на зарядку о ${S.settings.sleep}, не біля ліжка`,true]
  ];
  const unlocked=d.study&&(!tr||d.train);
@@ -412,7 +417,7 @@ function journalForm(k){
 
 let cMon=0,cSel=null;
 const MONN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
-const ANAME={sleep:'Сон',study:'Навчання',train:'Тренування'};
+const ANAME={sleep:'Сон',study:'Навчання',train:'Тренування'};const aName=a=>ANAME[a]||((CUST().find(c=>'x_'+c.id===a)||{}).n||'Свій якір');
 function dayState(k,tk,first){if(k>tk)return 'fut';if(!first||k<first)return 'none';const d=S.days[k]||{},r=required(k),n=r.filter(a=>d[a]).length;
  if(n===r.length)return 'ok';if(k===tk)return n?'half':'open';return n?'half':'miss'}
 function monthCal(){
@@ -424,7 +429,7 @@ function monthCal(){
  for(let dd=1;dd<=dim;dd++){const k=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),st=dayState(k,tk,first);if(cnt[st]!==undefined)cnt[st]++;
   cells+=`<button class="mday ${st} ${k===tk?'today':''} ${k===cSel?'selc':''}" data-cday="${k}" aria-label="${dd}"><i>${dd}</i>${ic[st]||''}</button>`}
  let det='';if(cSel&&cSel.startsWith(y+'-'+String(mo+1).padStart(2,'0'))){const st=dayState(cSel,tk,first),d=S.days[cSel]||{};
-  det=`<div class="mdet"><b>${fmtDate(cSel)}</b><br>${st==='fut'?'Ще не настав.':st==='none'?'До початку записів.':required(cSel).map(a=>(d[a]?'✓ ':'✕ ')+ANAME[a]).join(' · ')}</div>`}
+  det=`<div class="mdet"><b>${fmtDate(cSel)}</b><br>${st==='fut'?'Ще не настав.':st==='none'?'До початку записів.':required(cSel).map(a=>(d[a]?'✓ ':'✕ ')+esc(aName(a))).join(' · ')}</div>`}
  return acc('month','Місяць',MONN[mo]+' '+y+' · ✓ '+cnt.ok+' · ½ '+cnt.half+' · ✕ '+cnt.miss,`<div class="mcal" style="padding-top:12px"><div class="mh"><button data-cmon="-1" aria-label="Попередній місяць">‹</button><b>${MONN[mo]} ${y}</b><button data-cmon="1" aria-label="Наступний місяць" ${cMon>=0?'disabled style="opacity:.3"':''}>›</button></div>
  <div class="mgrid">${['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(w=>`<span class="wdh">${w}</span>`).join('')}${cells}</div>
  <div class="mleg"><span><b style="background:var(--ok)"></b>Усе виконано (${cnt.ok})</span><span><b style="background:#f2c230"></b>Частково (${cnt.half})</span><span><b style="background:var(--red)"></b>Пропущено (${cnt.miss})</span><span><b style="background:#2c2c33"></b>Ще не настав</span></div>${det}</div>`)}
@@ -471,7 +476,7 @@ function taskView(t){
  <button data-tback="1" style="width:100%">← До всіх доручень</button>`}`;
 }
 
-let openAcc=new Set();
+let openAcc=new Set();let cDraft={n:'',d:'',days:[0,1,2,3,4,5,6],streak:true};const cDraftRead=()=>{const q=id=>document.getElementById(id);if(q('cn')){cDraft.n=q('cn').value;cDraft.d=q('cdsc').value;cDraft.streak=q('cstreak').checked}};
 const acc=(id,title,sub,body)=>`<details class="acc" data-acc="${id}" ${openAcc.has(id)?'open':''}><summary><div><b>${title}</b><small>${sub}</small></div><span class="chev">›</span></summary><div class="accb">${body}</div></details>`;
 function settings(){
  const perm=('Notification' in window)?Notification.permission:'unsupported',G=S.settings.snd,B=S.settings.bus;
@@ -502,6 +507,14 @@ function settings(){
  ${mSteps().length<7?'<button id="madd" style="width:100%;margin-top:8px">+ Додати крок</button>':''}
  <p class="note">Назва і скільки хвилин. Час рахується назад від цілі. Вставати о <b style="color:var(--ink)">${hm(busPlan().wake)}</b>, виходити о ${hm(busPlan().leave)}.</p>
  <div class="flex"><button class="primary" id="bset">Зберегти</button></div>`)}
+ ${(()=>{const L=CUST().filter(c=>!c.del);return acc('cust','Свої якорі',L.length?L.length+' '+(L.length===1?'якір':L.length<5?'якорі':'якорів'):'Додай маленький крок до серії',
+ `<p class="note" style="margin-top:6px">Маленькі щоденні кроки. Якщо «впливає на серію» — день зараховується, лише коли він виконаний. Діє з дня додавання, минулі дні не змінюються.</p>
+ ${L.map(c=>`<div class="cust"><div><b>${esc(c.n)}</b><small>${[1,2,3,4,5,6,0].filter(n=>c.days.includes(n)).map(n=>WD[n]).join(' ')}${c.d?' · '+esc(c.d):''} · ${c.streak?'на серію':'без серії'}</small></div><button data-cdel="${c.id}" aria-label="Видалити">✕</button></div>`).join('')}
+ <label for="cn">Новий якір</label><input id="cn" maxlength="40" placeholder="Напр.: 10 віджимань, 1 сторінка книги" value="${esc(cDraft.n)}">
+ <input id="cdsc" maxlength="60" placeholder="Опис (необов'язково)" value="${esc(cDraft.d)}" style="margin-top:8px">
+ <label>Дні</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<button data-cday="${n}" class="${cDraft.days.includes(n)?'sel':''}">${WD[n]}</button>`).join('')}</div>
+ <label class="chk"><input type="checkbox" id="cstreak" ${cDraft.streak?'checked':''}> Впливає на серію</label>
+ <div class="flex" style="margin-top:12px"><button class="primary" id="cadd">Додати якір</button></div>`)})()}
  ${acc('tasks','Доручення','Нагадувати через '+S.settings.taskRemind+' хв за замовчуванням',
  `<label for="srem">Нагадати про доручення через, хв</label><input type="number" id="srem" min="5" max="600" value="${S.settings.taskRemind}">
  <div class="flex" style="margin-top:12px"><button class="primary" id="srset">Зберегти</button></div>`)}
@@ -573,6 +586,9 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='tfor
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const k=dkey();
  if(b.dataset.tab){if(b.dataset.tab==='gym'){gView='';gSel='none'}if(b.dataset.tab==='tasks'){tView=null;tEdit=null}tab=b.dataset.tab;location.hash=tab;render();scrollTo(0,0);return}
+ if(b.dataset.cday){cDraftRead();const n=+b.dataset.cday,i=cDraft.days.indexOf(n);i<0?cDraft.days.push(n):cDraft.days.splice(i,1);render();return}
+ if(b.id==='cadd'){cDraftRead();if(!cDraft.n.trim()){toast('Напиши назву якоря');return}if(!cDraft.days.length){toast('Вибери хоча б один день');return}CUST().push({id:Date.now().toString(36),n:cDraft.n.trim(),d:cDraft.d.trim(),days:[...cDraft.days],streak:cDraft.streak,from:dkey()});cDraft={n:'',d:'',days:[0,1,2,3,4,5,6],streak:true};save();toast('Якір додано');render();return}
+ if(b.dataset.cdel){const c=CUST().find(x=>x.id===b.dataset.cdel);if(c&&confirm('Видалити якір «'+c.n+'»? Минулі дні лишаться як були.')){if(c.from>=dkey())S.settings.custom=CUST().filter(x=>x!==c);else c.del=dkey();save();render()}return}
  if(b.dataset.tog){const d=day(k),a=b.dataset.tog;d[a]=!d[a];if(a==='sleep'&&d.sleep&&!d.bed){const n=new Date();d.bedGuess=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}save();buzz();if(d[a])toast(complete(k)?'Усі якорі на місці. Lock-in.':'Зараховано');render();return}
  if(b.dataset.pick){S.pick=+b.dataset.pick;save();render();return}
  if(b.id==='tstart'){S.timer={k,end:Date.now()+(S.pick||S.settings.study)*60e3,paused:false};save();buzz();render();return}
