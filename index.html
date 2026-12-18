@@ -221,7 +221,7 @@ const KEY='lockin.v1',VER='2.21',NEWS='Журнал: натисни на ден�
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти: замало місця')}if(typeof nativeSchedule==='function')nativeSchedule()};
+const save=()=>{try{syncRule()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти: замало місця')}if(typeof nativeSchedule==='function')nativeSchedule()};
 
 // день починається о 05:00 — натиснутий о 00:30 "сон" рахується за попередній день
 const dkey=(d=new Date())=>{const x=new Date(d.getTime()-5*3600e3);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -255,10 +255,14 @@ const steps=[...p.steps.map(x=>[x.t,x.n,(x.d?x.d+' · ':'')+x.m+' хв',isCal(x)
  return `<div class="card morning"><div class="mhead"><b>${nm>=p.bus?'Завтра':'Сьогодні'}: ${esc(goalName())} о ${hm(p.bus)}</b><button class="medit" data-gomorn="1">✎ Змінити</button></div><p class="note" style="margin:6px 0 0">Один будильник на <b style="color:var(--ink)">${hm(p.wake)}</b>, без повторів. Вийти о ${hm(p.leave)} — і жодної гонки. Щоб виспатись (7+ год), лягай до <b style="color:var(--ink)">${hm(p.wake-420)}</b>.</p>
  ${steps.map(x=>`<div class="step"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}</span></div>`).join('')}</div>`;
 }
-const isTrain=k=>S.settings.train.includes(fromKey(k).getDay());
+const curRule=()=>{const B=S.settings.bus;return {train:[...S.settings.train].sort(),cal:B.on&&mSteps().find(isCal)?[...B.days].sort():[]}};
+const rules=()=>{const T=S.settings;if(!Array.isArray(T.hist)){const r=curRule(),cf=T.calFrom||dkey();T.calFrom=cf;T.hist=[{from:'0000-00-00',train:r.train,cal:[]},{from:cf,...r}]}return T.hist};
+const ruleAt=k=>{const H=rules();let r=H[0];for(const h of H)if(h.from<=k)r=h;return r};
+const syncRule=()=>{const H=rules(),r=curRule(),L=H[H.length-1],tk=dkey();if(L.train.join()===r.train.join()&&L.cal.join()===r.cal.join())return;if(L.from>=tk)Object.assign(L,r);else H.push({from:tk,...r})};
+const isTrain=k=>ruleAt(k).train.includes(fromKey(k).getDay());
 const CUST=()=>S.settings.custom||(S.settings.custom=[]);
 const custOn=k=>CUST().filter(c=>k>=c.from&&(!c.del||k<c.del)&&c.days.includes(fromKey(k).getDay()));
-const calReq=k=>{if(!S.settings.calFrom){S.settings.calFrom=dkey();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}const B=S.settings.bus;return k>=S.settings.calFrom&&B.on&&B.days.includes(fromKey(k).getDay())&&!!mSteps().find(isCal)};
+const calReq=k=>ruleAt(k).cal.includes(fromKey(k).getDay());
 const required=k=>(calReq(k)?['cal']:[]).concat(['sleep','study']).concat(isTrain(k)?['train']:[]).concat(custOn(k).filter(c=>c.streak).map(c=>'x_'+c.id));
 const complete=k=>{const d=S.days[k]||{};return required(k).every(a=>d[a])};
 const fmtDate=k=>{const d=fromKey(k);return WD[d.getDay()]+', '+d.getDate()+' '+MONTHS[d.getMonth()]};
@@ -433,7 +437,7 @@ function dayState(k,tk,first){if(k>tk)return 'fut';if(!first||k<first)return 'no
  if(n===r.length)return 'ok';if(k===tk)return n?'half':'open';return n?'half':'miss'}
 function monthCal(){
  const tk=dkey(),t=fromKey(tk),m=new Date(t.getFullYear(),t.getMonth()+cMon,1,12),y=m.getFullYear(),mo=m.getMonth(),dim=new Date(y,mo+1,0).getDate(),lead=(m.getDay()+6)%7;
- const used=Object.keys(S.days).filter(k=>{const d=S.days[k];return d.sleep||d.study||d.train||d.note||d.bed||d.mood}).sort(),first=used[0]||null;
+ const used=Object.keys(S.days).filter(k=>{const d=S.days[k];return d.sleep||d.study||d.train||d.cal||d.note||d.bed||d.mood||Object.keys(d).some(x=>x.startsWith('x_')&&d[x])}).sort(),first=used[0]||null;
  const ic={ok:'✓',half:'½',miss:'✕'};let cells='';
  for(let i=0;i<lead;i++)cells+='<span></span>';
  const cnt={ok:0,half:0,miss:0};
