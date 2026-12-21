@@ -278,6 +278,8 @@ const isTrain=k=>ruleAt(k).train.includes(fromKey(k).getDay());
 const CUST=()=>S.settings.custom||(S.settings.custom=[]);
 const NU=()=>S.settings.nudge||(S.settings.nudge={start:2,rep:120}),NA=()=>S.settings.nudgeAt||(S.settings.nudgeAt={});
 const opOn=(id,k)=>id==='study'||(id==='train'?isTrain(k):id==='cal'?calReq(k):id.startsWith('x_')?custOn(k).some(c=>'x_'+c.id===id):false);
+const smOf=k=>Math.min(S.settings.study,day(k).sm||0),studyLeft=k=>Math.max(1,S.settings.study-smOf(k));
+const addSm=(k,ms)=>{const m=Math.floor(ms/60e3);if(m>0){const d=day(k);d.sm=(d.sm||0)+m;if(d.sm>=S.settings.study)d.study=true}};
 const custOn=k=>CUST().filter(c=>k>=c.from&&(!c.del||k<c.del)&&c.days.includes(fromKey(k).getDay()));
 if(S.pick){S.settings.study=S.pick;delete S.pick}
 const calReq=k=>ruleAt(k).cal.includes(fromKey(k).getDay());
@@ -414,7 +416,7 @@ const twoLeft=()=>{const w=S.two;return w.paused?w.left:Math.max(0,w.end-Date.no
 const fmtMS=l=>String(Math.floor(l/60e3)).padStart(2,'0')+':'+String(Math.floor(l%60e3/1e3)).padStart(2,'0');
 function twoView(){const w=S.two;if(!w)return '';const n=twoName(w.id);
  if(w.stage==='run'){const l=twoLeft();return `<div id="two"><div class="k">${w.ext?'Ще '+w.mins+' хв':'Тільки '+w.mins+' хв'}</div><h2>${n}</h2><div class="ring" id="tworing" style="--a:${Math.round(100*(1-l/(w.mins*60e3)))}%"><div id="twot">${fmtMS(l)}</div></div><p>${w.ext?'Ти вже в процесі. Просто продовжуй.':'Просто почни. Після '+w.mins+' хв можна чесно кинути — без жодних докорів.'}</p><button data-twop="1">${w.paused?'Продовжити':'Пауза'}</button><button class="gh" data-twox="1">Скасувати</button></div>`}
- const full=w.id==='study'?Math.max(0,S.settings.study-w.spent):0;
+ const full=w.id==='study'&&!day(w.k).study?Math.max(0,S.settings.study-smOf(w.k)):0;
  return `<div id="two"><div class="k">${w.spent} хв позаду</div><h2>${w.ext?'Так тримати':'Найважче вже зроблено'}</h2><div class="ring" style="--a:100%"><div>✓</div></div><p>Ти почав. Скільки ще?</p><div class="row2"><button data-twoext="5">Ще 5 хв</button><button data-twoext="10">Ще 10 хв</button></div>${full?`<button class="primary" data-twofull="1">До кінця — ${full} хв</button>`:`<button class="primary" data-twodone="1">Зробив ✓</button>`}<button class="gh" data-twox="1">Досить на зараз</button></div>`}
 function startTwo(id,mins,ext){const prev=S.two;S.two={id,k:dkey(),mins,end:Date.now()+mins*60e3,paused:false,stage:'run',ext:!!ext,spent:ext&&prev?prev.spent:0};save();buzz();render()}
 
@@ -422,13 +424,13 @@ function today(){
  if(opView)return opPage();
  const k=dkey(),d=day(k),y=S.days[shift(k,-1)]||{},q=QUOTES[qi%QUOTES.length],img=S.images.length?S.images[ii%S.images.length]:null;
  const st=streak(),tr=isTrain(k);
- const T=S.timer&&S.timer.k===k?S.timer:null,pick=S.settings.study;
+ const T=S.timer&&S.timer.k===k?S.timer:null,pick=d.study?S.settings.study:studyLeft(k);
  const left=T?(T.paused?T.left:Math.max(0,T.end-Date.now())):pick*60e3;
  const mm=String(Math.floor(left/60e3)).padStart(2,'0'),ss=String(Math.floor(left%60e3/1e3)).padStart(2,'0');
  const A=[
   ...(calStep()?[['cal','bolt',nm('cal'),calStep().m+' хв зранку',true]]:[]),
   ['train','dumb',nm('train'),tr?'Сьогодні день тренування':'Сьогодні відпочинок',tr],
-  ['study','book',nm('study'),`${S.settings.study} хвилин без телефону`,true],
+  ['study','book',nm('study'),!d.study&&smOf(k)?`<span style="color:#f5c542">Частково: ${smOf(k)} з ${S.settings.study} хв</span>`:`${S.settings.study} хвилин без телефону`,true],
   ...custOn(k).map(c=>['x_'+c.id,'flag',esc(c.n),(c.d?esc(c.d)+' · ':'')+(c.streak?'впливає на серію':'не впливає на серію'),true]),
   ['sleep','moon',nm('sleep'),`Телефон на зарядку о ${S.settings.sleep}, не біля ліжка`,true]
  ];
@@ -701,16 +703,16 @@ document.addEventListener('click',async e=>{
  if(b.dataset.pick){S.settings.study=+b.dataset.pick;delete S.pick;save();render();return}
  if(b.dataset.two){startTwo(b.dataset.two,NU().start,false);return}
  if(b.dataset.twop){const w=S.two;if(!w)return;if(w.paused){w.end=Date.now()+w.left;w.paused=false}else{w.left=twoLeft();w.paused=true}save();render();return}
- if(b.dataset.twox){S.two=null;save();render();return}
+ if(b.dataset.twox){const w=S.two;if(w&&w.stage==='run'&&w.id==='study')addSm(w.k,w.mins*60e3-twoLeft());S.two=null;save();render();return}
  if(b.dataset.twoext){startTwo(S.two.id,+b.dataset.twoext,true);return}
- if(b.dataset.twodone){const w=S.two;day(w.k)[w.id]=true;S.two=null;save();buzz();toast('Зараховано! '+twoName(w.id));render();return}
- if(b.dataset.twofull){const w=S.two,m=Math.max(1,S.settings.study-w.spent);S.two=null;S.timer={k:w.k,end:Date.now()+m*60e3,paused:false};save();buzz();render();setTimeout(()=>{const t=$('#timer');t&&t.scrollIntoView({block:'center'})},50);return}
+ if(b.dataset.twodone){const w=S.two;day(w.k)[w.id]=true;if(w.id==='study')day(w.k).sm=Math.max(day(w.k).sm||0,S.settings.study);S.two=null;save();buzz();toast('Зараховано! '+twoName(w.id));render();return}
+ if(b.dataset.twofull){const w=S.two,m=studyLeft(w.k);S.two=null;S.timer={k:w.k,mins:m,end:Date.now()+m*60e3,paused:false};save();buzz();render();setTimeout(()=>{const t=$('#timer');t&&t.scrollIntoView({block:'center'})},50);return}
  if(b.dataset.setcat){setCat=b.dataset.setcat;render();scrollTo(0,0);return}
  if(b.dataset.setback){setCat=null;render();scrollTo(0,0);return}
  if(b.dataset.nst){NU().start=+b.dataset.nst;save();render();return}
  if(b.dataset.nrep){NU().rep=+b.dataset.nrep;save();render();return}
- if(b.id==='tstart'){S.timer={k,end:Date.now()+S.settings.study*60e3,paused:false};save();buzz();render();return}
- if(b.id==='tstop'){S.timer=null;save();buzz();toast('Таймер скинуто');render();return}
+ if(b.id==='tstart'){const m=studyLeft(k);S.timer={k,mins:m,end:Date.now()+m*60e3,paused:false};save();buzz();render();return}
+ if(b.id==='tstop'){const T=S.timer;if(T&&T.mins){const l=T.paused?T.left:Math.max(0,T.end-Date.now());addSm(T.k,T.mins*60e3-l)}S.timer=null;save();buzz();toast(smOf(k)?'Збережено: '+smOf(k)+' з '+S.settings.study+' хв':'Таймер скинуто');render();return}
  if(b.id==='tpause'){const T=S.timer;if(!T)return;if(T.paused){T.end=Date.now()+T.left;T.paused=false}else{T.left=Math.max(0,T.end-Date.now());T.paused=true}save();buzz();render();return}
  if(b.dataset.mood){const d=day(k);d.mood=+b.dataset.mood;save();document.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('sel',x===b));return}
  if(b.id==='savej'){const d=day(k);d.bed=$('#bed').value;d.wake=$('#wake').value;d.note=$('#note').value;save();buzz();toast('Збережено в журнал');return}
@@ -814,7 +816,7 @@ async function notify(title,body){
 function tick(){
  const k=dkey();
  if(S.two&&S.two.k!==k){S.two=null;save();render()}
- if(S.two&&S.two.stage==='run'&&!S.two.paused){if(Date.now()>=S.two.end){S.two.stage='end';S.two.spent+=S.two.mins;save();buzz();if(document.hidden)notify(S.two.spent+' хв позаду','Найважче вже зроблено. Продовжиш?');render()}else{const l=twoLeft(),t=$('#twot'),r=$('#tworing');if(t)t.textContent=fmtMS(l);if(r)r.style.setProperty('--a',Math.round(100*(1-l/(S.two.mins*60e3)))+'%')}}
+ if(S.two&&S.two.stage==='run'&&!S.two.paused){if(Date.now()>=S.two.end){S.two.stage='end';S.two.spent+=S.two.mins;if(S.two.id==='study')addSm(S.two.k,S.two.mins*60e3);save();buzz();if(document.hidden)notify(S.two.spent+' хв позаду','Найважче вже зроблено. Продовжиш?');render()}else{const l=twoLeft(),t=$('#twot'),r=$('#tworing');if(t)t.textContent=fmtMS(l);if(r)r.style.setProperty('--a',Math.round(100*(1-l/(S.two.mins*60e3)))+'%')}}
  if(!isApp()){const now=new Date(),cm=now.getHours()*60+now.getMinutes(),N=NU();for(const[id,t]of Object.entries(NA())){if(!t||!opOn(id,k)||day(k)[id])continue;const m0=toMin(t);[m0,N.rep?m0+N.rep:-1].forEach((m,r)=>{if(m<0||cm<m||cm>m+30)return;const nk='nu'+id+k+r;if(!S.notified[nk]){S.notified[nk]=1;save();notify(twoName(id)+' ще не зроблене','Почни лише '+N.start+' хв — далі як захочеш.')}})}}
  if(S.timer&&!S.timer.paused){if(Date.now()>=S.timer.end){day(S.timer.k).study=true;S.timer=null;save();buzz();notify(nm('study')+' зараховано','Мінус одна відмовка. Так тримати.');toast(nm('study')+' зараховано!');if(tab==='today')render()}else if(tab==='today'){const el=$('#timer');if(el){const l=S.timer.end-Date.now();el.textContent=String(Math.floor(l/60e3)).padStart(2,'0')+':'+String(Math.floor(l%60e3/1e3)).padStart(2,'0')}}}
  const [h,m]=S.settings.sleep.split(':').map(Number),now=new Date(),target=new Date(now);target.setHours(h,m,0,0);
