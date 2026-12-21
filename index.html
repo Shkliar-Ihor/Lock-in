@@ -414,7 +414,7 @@ const twoLeft=()=>{const w=S.two;return w.paused?w.left:Math.max(0,w.end-Date.no
 const fmtMS=l=>String(Math.floor(l/60e3)).padStart(2,'0')+':'+String(Math.floor(l%60e3/1e3)).padStart(2,'0');
 function twoView(){const w=S.two;if(!w)return '';const n=twoName(w.id);
  if(w.stage==='run'){const l=twoLeft();return `<div id="two"><div class="k">${w.ext?'Ще '+w.mins+' хв':'Тільки '+w.mins+' хв'}</div><h2>${n}</h2><div class="ring" id="tworing" style="--a:${Math.round(100*(1-l/(w.mins*60e3)))}%"><div id="twot">${fmtMS(l)}</div></div><p>${w.ext?'Ти вже в процесі. Просто продовжуй.':'Просто почни. Після '+w.mins+' хв можна чесно кинути — без жодних докорів.'}</p><button data-twop="1">${w.paused?'Продовжити':'Пауза'}</button><button class="gh" data-twox="1">Скасувати</button></div>`}
- const full=w.id==='study'?Math.max(1,S.settings.study-w.spent):0;
+ const full=w.id==='study'?Math.max(0,S.settings.study-w.spent):0;
  return `<div id="two"><div class="k">${w.spent} хв позаду</div><h2>${w.ext?'Так тримати':'Найважче вже зроблено'}</h2><div class="ring" style="--a:100%"><div>✓</div></div><p>Ти почав. Скільки ще?</p><div class="row2"><button data-twoext="5">Ще 5 хв</button><button data-twoext="10">Ще 10 хв</button></div>${full?`<button class="primary" data-twofull="1">До кінця — ${full} хв</button>`:`<button class="primary" data-twodone="1">Зробив ✓</button>`}<button class="gh" data-twox="1">Досить на зараз</button></div>`}
 function startTwo(id,mins,ext){const prev=S.two;S.two={id,k:dkey(),mins,end:Date.now()+mins*60e3,paused:false,stage:'run',ext:!!ext,spent:ext&&prev?prev.spent:0};save();buzz();render()}
 
