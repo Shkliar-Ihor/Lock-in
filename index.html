@@ -161,6 +161,7 @@ nav .badge{background:var(--red);color:#fff;border-radius:9px;font-size:11px;pad
 #two p{color:#b9b5ae;font:400 16px/1.45 Inter,sans-serif;max-width:300px;margin:8px 0 18px}#two button{width:100%;max-width:320px;min-height:52px;border-radius:14px;font:700 17px Inter,sans-serif;margin-top:10px}
 #two .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px}#two .row2 button{margin-top:0;background:#2a0d0f;color:#fff;border:1.5px solid var(--red)}#two .gh{background:transparent;border:0;color:#8a8782}
 .cat{display:grid;grid-template-columns:48px minmax(0,1fr) 16px;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px;color:var(--ink)}.cat .ci{width:48px;height:48px;border-radius:14px;background:#24242a;display:grid;place-items:center;color:var(--red)}.cat b{display:block;font-size:18px}.cat small{display:block;color:var(--dim);font-size:14px;margin-top:3px;line-height:1.35;font-weight:400}.cat .ch{color:#6d6a66;font-size:22px}
+.sharebtn{width:100%;margin-top:12px;min-height:54px;border-radius:14px;font:700 16px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px}
 </style>
 </head>
 <body>
@@ -232,7 +233,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.25',NEWS='Почати з 2 хв і штурхани: найважче — почати. Налаштування тепер за категоріями.';
+const KEY='lockin.v1',VER='2.25',NEWS='Почати з 2 хв, штурхани і звіт другу. Налаштування тепер за категоріями.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -418,6 +419,16 @@ function twoView(){const w=S.two;if(!w)return '';const n=twoName(w.id);
  if(w.stage==='run'){const l=twoLeft();return `<div id="two"><div class="k">${w.ext?'Ще '+w.mins+' хв':'Тільки '+w.mins+' хв'}</div><h2>${n}</h2><div class="ring" id="tworing" style="--a:${Math.round(100*(1-l/(w.mins*60e3)))}%"><div id="twot">${fmtMS(l)}</div></div><p>${w.ext?'Ти вже в процесі. Просто продовжуй.':'Просто почни. Після '+w.mins+' хв можна чесно кинути — без жодних докорів.'}</p><button data-twop="1">${w.paused?'Продовжити':'Пауза'}</button><button class="gh" data-twox="1">Скасувати</button></div>`}
  const full=w.id==='study'&&!day(w.k).study?Math.max(0,S.settings.study-smOf(w.k)):0;
  return `<div id="two"><div class="k">${w.spent} хв позаду</div><h2>${w.ext?'Так тримати':'Найважче вже зроблено'}</h2><div class="ring" style="--a:100%"><div>✓</div></div><p>Ти почав. Скільки ще?</p><div class="row2"><button data-twoext="5">Ще 5 хв</button><button data-twoext="10">Ще 10 хв</button></div>${full?`<button class="primary" data-twofull="1">До кінця — ${full} хв</button>`:`<button class="primary" data-twodone="1">Зробив ✓</button>`}<button class="gh" data-twox="1">Досить на зараз</button></div>`}
+const RP=()=>S.settings.report||(S.settings.report={on:false,time:'21:30'});
+function reportText(){const k=dkey(),d=day(k),st=streak(),tr=isTrain(k),L=[];
+ const ln=(id,ok,part)=>L.push((ok?'✅ ':part?'🟡 ':'⬜ ')+twoName(id).replace(/&[a-z#0-9]+;/g,'')+(part?' — '+part:''));
+ if(calStep())ln('cal',d.cal);if(tr)ln('train',d.train);ln('study',d.study,!d.study&&smOf(k)?smOf(k)+' з '+S.settings.study+' хв':'');
+ custOn(k).forEach(c=>ln('x_'+c.id,d['x_'+c.id]));ln('sleep',d.sleep);
+ return '🔒 Lock-in · '+fmtDate(k)+'\n🔥 Серія: '+st+' '+(st===1?'день':st>=2&&st<=4?'дні':'днів')+'\n\n'+L.join('\n')+'\n\n🎮 Гра: '+(d.study&&(!tr||d.train)?'розблокована':'ще заблокована')}
+async function shareDay(){const t=reportText(),C=window.Capacitor,SP=C&&C.Plugins&&C.Plugins.Share;
+ try{if(SP&&isApp()){await SP.share({text:t,dialogTitle:'Поділитися днем'});return}if(navigator.share){await navigator.share({text:t});return}}catch(e){if(String(e).match(/cancel|abort/i))return}
+ if(isApp()){location.href='tg://msg?text='+encodeURIComponent(t);return}
+ try{await navigator.clipboard.writeText(t);toast('Звіт скопійовано — встав у чат')}catch(e){toast('Не вдалося поділитися')}}
 function startTwo(id,mins,ext){const prev=S.two;S.two={id,k:dkey(),mins,end:Date.now()+mins*60e3,paused:false,stage:'run',ext:!!ext,spent:ext&&prev?prev.spent:0};save();buzz();render()}
 
 function today(){
@@ -451,6 +462,7 @@ function today(){
  :`<div class="chips">${[...new Set([10,15,20,30,45,60,pick])].sort((a,b)=>a-b).map(n=>`<button data-pick="${n}" class="${n===pick?'sel':''}">${n} хв</button>`).join('')}</div>
  <div class="flex" style="margin-top:10px"><button id="tstart" class="primary" style="flex:1">${ICON.play} Старт навчання</button></div><p class="note">Таймер сам позначить навчання, коли час вийде.</p>`}</div>`:''}
  <div class="reward ${unlocked?'on':''}">${ICON.game}<div><div class="big">${unlocked?'Гра розблокована':'Гра заблокована'}</div><div class="note">${unlocked?'Заслужив. Грай без почуття провини.':'Ще треба: '+need.join(', ')}</div></div></div>
+ <button data-share="1" class="sharebtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Поділитися днем</button>
  <h2>Журнал дня</h2>
  ${journalForm(k)}`;
 }
@@ -588,7 +600,7 @@ function opSave(){opRead();const id=opView,tk=dkey();
  if(id!=='sleep'){const fid=opView;if(fid!==id&&id!=='new')delete NA()[id];if(oD.nOn&&oD.nT)NA()[fid]=oD.nT;else delete NA()[fid]}
  opEdit=false;save();toast('Збережено');render()}
 const acc=(id,title,sub,body)=>`<details class="acc" data-acc="${id}" ${openAcc.has(id)?'open':''}><summary><div><b>${title}</b><small>${sub}</small></div><span class="chev">›</span></summary><div class="accb">${body}</div></details>`;
-const SCATS=[['day','sun','Розпорядок',[['bus','Ранок і автобус']]],['notif','bell','Сповіщення',[['nudge','Штурхан'],['snd','Звуки і гучність']]],['tasks','task','Доручення',[['tasks','Нагадування про доручення']]],['look','pic','Вигляд',[['img','Мотиваційні картинки']]],['data','db','Дані',[['backup','Резервна копія']]]];
+const SCATS=[['day','sun','Розпорядок',[['bus','Ранок і автобус']]],['notif','bell','Сповіщення',[['nudge','Штурхан'],['report','Звіт другу'],['snd','Звуки і гучність']]],['tasks','task','Доручення',[['tasks','Нагадування про доручення']]],['look','pic','Вигляд',[['img','Мотиваційні картинки']]],['data','db','Дані',[['backup','Резервна копія']]]];
 function setView(SEC,perm){const APK='<a href="https://github.com/Shkliar-Ihor/Lock-in/releases/latest" style="color:var(--ink)">завантажити Lock-in.apk</a>';
  if(!setCat)return `<header><div><h1>Налаштування</h1></div></header>
  ${SCATS.map(([id,ic,t,sub])=>`<button class="cat" data-setcat="${id}"><span class="ci">${ICON[ic]}</span><span><b>${t}</b><small>${sub.map(x=>x[1]).join(' · ')}</small></span><span class="ch">›</span></button>`).join('')}
@@ -623,6 +635,8 @@ function settings(){
  <div class="flex"><button class="primary" id="bset">Зберегти</button></div>`);SEC.tasks=acc('tasks','Доручення','Нагадувати через '+S.settings.taskRemind+' хв за замовчуванням',
  `<label for="srem">Нагадати про доручення через, хв</label><input type="number" id="srem" min="5" max="600" value="${S.settings.taskRemind}">
  <div class="flex" style="margin-top:12px"><button class="primary" id="srset">Зберегти</button></div>`);SEC.snd=acc('snd','Звуки і гучність',G.mute?'Усі звуки вимкнені':'Загальна гучність '+G.master+'%',sndBody);const N=NU(),ch=(arr,sel,attr)=>'<div class="chips">'+arr.map(([v,l])=>`<button data-${attr}="${v}" class="${v===sel?'sel':''}">${l}</button>`).join('')+'</div>';
+ const R=RP();SEC.report=acc('report','Звіт другу',R.on?'Нагадування о '+esc(R.time):'Вимкнено',
+ `<label class="chk" style="margin-top:6px"><input type="checkbox" data-rpon="1" ${R.on?'checked':''}> Нагадувати звітувати другу</label><label for="rptime">О котрій</label><input type="time" id="rptime" value="${esc(R.time)}"><p class="note">Натискаєш на нагадування — відкривається «Поділитися» з готовим звітом: серія, опори, гра. Лишається вибрати друга.</p><button data-share="1" style="width:100%;margin-top:6px">Поділитися зараз</button>`);
  SEC.nudge=acc('nudge','Штурхан','Старт з '+N.start+' хв · '+(N.rep?'повтор через '+(N.rep<60?N.rep+' хв':N.rep/60+' год'):'без повтору'),
  `<label>Старт з</label>${ch([[1,'1 хв'],[2,'2 хв'],[5,'5 хв'],[10,'10 хв']],N.start,'nst')}<p class="note">Стільки триває таймер «▶ Почати з…» на опорах і в сповіщенні. Після нього можна чесно кинути.</p>
  <label>Повторити нагадування через</label>${ch([[30,'30 хв'],[60,'1 год'],[120,'2 год'],[0,'Ні']],N.rep,'nrep')}<p class="note">Якщо після першого штурхана опора досі не зроблена. Час першого штурхана задається в кожній опорі: Опори дня → ✎ Змінити.</p>`);SEC.img=acc('img','Мотиваційні картинки',S.images.length+' з 8',
@@ -707,6 +721,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.twoext){startTwo(S.two.id,+b.dataset.twoext,true);return}
  if(b.dataset.twodone){const w=S.two;day(w.k)[w.id]=true;if(w.id==='study')day(w.k).sm=Math.max(day(w.k).sm||0,S.settings.study);S.two=null;save();buzz();toast('Зараховано! '+twoName(w.id));render();return}
  if(b.dataset.twofull){const w=S.two,m=studyLeft(w.k);S.two=null;S.timer={k:w.k,mins:m,end:Date.now()+m*60e3,paused:false};save();buzz();render();setTimeout(()=>{const t=$('#timer');t&&t.scrollIntoView({block:'center'})},50);return}
+ if(b.dataset.share){shareDay();return}
  if(b.dataset.setcat){setCat=b.dataset.setcat;render();scrollTo(0,0);return}
  if(b.dataset.setback){setCat=null;render();scrollTo(0,0);return}
  if(b.dataset.nst){NU().start=+b.dataset.nst;save();render();return}
@@ -771,6 +786,7 @@ function doImport(t){
  const imgs=S.images;S=Object.assign(structuredClone(def),o);S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);if(!o.images||!o.images.length)S.images=imgs||[];
  save();toast('Відновлено: '+Object.keys(S.days).length+' дн. записів');render();
 }
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.rpon){RP().on=e.target.checked;save();render();return}if(e.target.id==='rptime'&&e.target.value){RP().time=e.target.value;save();toast('Збережено');render()}});
 $('#impfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(r.result);r.readAsText(f);e.target.value=''});
 $('#file').addEventListener('change',e=>{
  const f=e.target.files[0];if(!f)return;const r=new FileReader();
@@ -794,6 +810,7 @@ function nativeSchedule(){clearTimeout(nsT);nsT=setTimeout(async()=>{const L=LN(
   B.days.forEach(d=>st.forEach(([t,ti,bo],i)=>{const m=(t%1440+1440)%1440;at(100+d*10+i,ti,bo,{on:{weekday:d+1,hour:Math.floor(m/60),minute:m%60}},i===0?'wake':i===st.length-1?'leave':'morning')}))}
  S.tasks.filter(t=>!t.done).forEach((t,i)=>{const w=remAt(t);if(w>Date.now()+5e3)at(1000+i,'Не забудь: '+t.text,t.from?'Доручив: '+t.from:'Ти записав це раніше',{at:new Date(w)},'tasks',t.snd)});
  if(S.timer&&!S.timer.paused&&S.timer.end>Date.now()+3e3)at(2,nm('study')+' зараховано','Мінус одна відмовка. Так тримати.',{at:new Date(S.timer.end)},'study');
+ {const R=RP();if(R.on){const m=toMin(R.time);at(6,'Час звітувати другу','Натисни — готовий звіт за день відкриється одразу.',{on:{hour:Math.floor(m/60),minute:m%60}},'tasks');list[list.length-1].extra={share:1}}}
  if(S.two&&S.two.stage==='run'&&!S.two.paused&&S.two.end>Date.now()+3e3)at(5,S.two.spent+S.two.mins+' хв позаду','Найважче вже зроблено. Продовжиш?',{at:new Date(S.two.end)},'study');
  {const N=NU(),tk=dkey(),ids=Object.keys(NA()).filter(id=>NA()[id]);ids.forEach((id,i)=>{const m0=toMin(NA()[id]);for(let dd=0;dd<7;dd++){const k=shift(tk,dd);if(!opOn(id,k)||(dd===0&&day(k)[id]))continue;
   [m0,N.rep?m0+N.rep:-1].forEach((m,r)=>{if(m<0)return;const w=fromKey(k);w.setHours(0,0,0,0);w.setMinutes(m);if(w.getTime()<Date.now()+5e3)return;
@@ -817,6 +834,7 @@ function tick(){
  const k=dkey();
  if(S.two&&S.two.k!==k){S.two=null;save();render()}
  if(S.two&&S.two.stage==='run'&&!S.two.paused){if(Date.now()>=S.two.end){S.two.stage='end';S.two.spent+=S.two.mins;if(S.two.id==='study')addSm(S.two.k,S.two.mins*60e3);save();buzz();if(document.hidden)notify(S.two.spent+' хв позаду','Найважче вже зроблено. Продовжиш?');render()}else{const l=twoLeft(),t=$('#twot'),r=$('#tworing');if(t)t.textContent=fmtMS(l);if(r)r.style.setProperty('--a',Math.round(100*(1-l/(S.two.mins*60e3)))+'%')}}
+ if(!isApp()&&RP().on){const n2=new Date(),nk='rp'+k;if(n2.getHours()*60+n2.getMinutes()>=toMin(RP().time)&&!S.notified[nk]){S.notified[nk]=1;save();notify('Час звітувати другу','Відкрий Lock-in і натисни «Поділитися днем».')}}
  if(!isApp()){const now=new Date(),cm=now.getHours()*60+now.getMinutes(),N=NU();for(const[id,t]of Object.entries(NA())){if(!t||!opOn(id,k)||day(k)[id])continue;const m0=toMin(t);[m0,N.rep?m0+N.rep:-1].forEach((m,r)=>{if(m<0||cm<m||cm>m+30)return;const nk='nu'+id+k+r;if(!S.notified[nk]){S.notified[nk]=1;save();notify(twoName(id)+' ще не зроблене','Почни лише '+N.start+' хв — далі як захочеш.')}})}}
  if(S.timer&&!S.timer.paused){if(Date.now()>=S.timer.end){day(S.timer.k).study=true;S.timer=null;save();buzz();notify(nm('study')+' зараховано','Мінус одна відмовка. Так тримати.');toast(nm('study')+' зараховано!');if(tab==='today')render()}else if(tab==='today'){const el=$('#timer');if(el){const l=S.timer.end-Date.now();el.textContent=String(Math.floor(l/60e3)).padStart(2,'0')+':'+String(Math.floor(l%60e3/1e3)).padStart(2,'0')}}}
  const [h,m]=S.settings.sleep.split(':').map(Number),now=new Date(),target=new Date(now);target.setHours(h,m,0,0);
@@ -842,7 +860,7 @@ function goBack(){
  if(tab==='gym'&&gView){gView='';render();return true}
  if(tab!=='today'){tab='today';history.replaceState(null,'','#today');render();scrollTo(0,0);return true}
  return false}
-(()=>{const L=LN();if(L)L.addListener('localNotificationActionPerformed',e=>{const x=e.notification&&e.notification.extra;if(x&&x.two&&e.actionId!=='later'){const k=dkey();if(!day(k)[x.two]&&!(S.two&&S.two.stage==='run')){tab='today';opView=null;opEdit=false;startTwo(x.two,NU().start,false)}}})})();
+(()=>{const L=LN();if(L)L.addListener('localNotificationActionPerformed',e=>{const x=e.notification&&e.notification.extra;if(x&&x.share){tab='today';opView=null;opEdit=false;setCat=null;render();setTimeout(shareDay,700);return}if(x&&x.two&&e.actionId!=='later'){const k=dkey();if(!day(k)[x.two]&&!(S.two&&S.two.stage==='run')){tab='today';opView=null;opEdit=false;startTwo(x.two,NU().start,false)}}})})();
 (()=>{const C=window.Capacitor,A=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App;if(A)A.addListener('backButton',()=>{if(!goBack())A.minimizeApp()})})();
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab){tab=t;render()}});
 if(!TABS.some(x=>x[0]===tab))tab='today';
