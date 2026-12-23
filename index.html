@@ -808,14 +808,14 @@ function nativeSchedule(){clearTimeout(nsT);nsT=setTimeout(async()=>{const L=LN(
  at(1,'Через 30 хв — телефон на зарядку','Не біля ліжка. Завтрашній ти скаже дякую.',{on:{hour:Math.floor(sm/60),minute:sm%60}},'sleep');
  const B=S.settings.bus;if(B.on){const q=busPlan();const st=[...q.steps.map((x,i)=>[x.t,i===0?'Підйом: '+x.n:x.n,i===0?goalName()+' о '+hm(q.bus)+'. '+x.m+' хв.':(x.d||x.m+' хв.')]),[q.leave-5,'Взувайся','Виходиш через 5 хвилин.'],[q.leave,'Виходь зараз','Встигаєш спокійно, без бігу.']].slice(-9);
   B.days.forEach(d=>st.forEach(([t,ti,bo],i)=>{const m=(t%1440+1440)%1440;at(100+d*10+i,ti,bo,{on:{weekday:d+1,hour:Math.floor(m/60),minute:m%60}},i===0?'wake':i===st.length-1?'leave':'morning')}))}
- S.tasks.filter(t=>!t.done).forEach((t,i)=>{const w=remAt(t);if(w>Date.now()+5e3)at(1000+i,'Не забудь: '+t.text,t.from?'Доручив: '+t.from:'Ти записав це раніше',{at:new Date(w)},'tasks',t.snd)});
+ S.tasks.filter(t=>!t.done).forEach((t,i)=>{const w=remAt(t);if(w>Date.now()+5e3){at(1000+i,'Не забудь: '+t.text,t.from?'Доручив: '+t.from:'Ти записав це раніше',{at:new Date(w)},'tasks',t.snd);list[list.length-1].extra={task:t.id};list[list.length-1].actionTypeId='task'}});
  if(S.timer&&!S.timer.paused&&S.timer.end>Date.now()+3e3)at(2,nm('study')+' зараховано','Мінус одна відмовка. Так тримати.',{at:new Date(S.timer.end)},'study');
  {const R=RP();if(R.on){const m=toMin(R.time);at(6,'Час звітувати другу','Натисни — готовий звіт за день відкриється одразу.',{on:{hour:Math.floor(m/60),minute:m%60}},'tasks');list[list.length-1].extra={share:1}}}
  if(S.two&&S.two.stage==='run'&&!S.two.paused&&S.two.end>Date.now()+3e3)at(5,S.two.spent+S.two.mins+' хв позаду','Найважче вже зроблено. Продовжиш?',{at:new Date(S.two.end)},'study');
  {const N=NU(),tk=dkey(),ids=Object.keys(NA()).filter(id=>NA()[id]);ids.forEach((id,i)=>{const m0=toMin(NA()[id]);for(let dd=0;dd<7;dd++){const k=shift(tk,dd);if(!opOn(id,k)||(dd===0&&day(k)[id]))continue;
   [m0,N.rep?m0+N.rep:-1].forEach((m,r)=>{if(m<0)return;const w=fromKey(k);w.setHours(0,0,0,0);w.setMinutes(m);if(w.getTime()<Date.now()+5e3)return;
    at(5000+i*20+dd*2+r,twoName(id)+(r?' досі не зроблене':' ще не зроблене'),'Почни лише '+N.start+' хв — далі як захочеш.',{at:w},'tasks');list[list.length-1].extra={two:id};list[list.length-1].actionTypeId='nudge'})}})
-  try{await L.registerActionTypes({types:[{id:'nudge',actions:[{id:'go',title:'▶ Почати '+N.start+' хв',foreground:true},{id:'later',title:'Пізніше'}]}]})}catch(e){}}
+  try{await L.registerActionTypes({types:[{id:'nudge',actions:[{id:'go',title:'▶ Почати '+N.start+' хв',foreground:true},{id:'later',title:'Пізніше'}]},{id:'task',actions:[{id:'done',title:'✓ Виконано'},{id:'snooze',title:'⏰ Через 30 хв'}]}]})}catch(e){}}
  if(sh){used.add(chanOf('tasks'));await syncChannels(L,used)}
  await L.schedule({notifications:list});
 }catch(e){console.warn(e)}},400)}
@@ -860,7 +860,8 @@ function goBack(){
  if(tab==='gym'&&gView){gView='';render();return true}
  if(tab!=='today'){tab='today';history.replaceState(null,'','#today');render();scrollTo(0,0);return true}
  return false}
-(()=>{const L=LN();if(L)L.addListener('localNotificationActionPerformed',e=>{const x=e.notification&&e.notification.extra;if(x&&x.share){tab='today';opView=null;opEdit=false;setCat=null;render();setTimeout(shareDay,700);return}if(x&&x.two&&e.actionId!=='later'){const k=dkey();if(!day(k)[x.two]&&!(S.two&&S.two.stage==='run')){tab='today';opView=null;opEdit=false;startTwo(x.two,NU().start,false)}}})})();
+(()=>{const L=LN();if(L)L.addListener('localNotificationActionPerformed',e=>{const x=e.notification&&e.notification.extra;if(x&&x.task){const t=S.tasks.find(q=>q.id===x.task);if(t&&!t.done){if(e.actionId==='done'){t.done=true;t.status='done';t.closed=Date.now();save();toast('Виконано: '+t.text)}else if(e.actionId==='snooze'){t.remindAt=Date.now()+30*60e3;t.reminded=0;save();toast('Нагадаю через 30 хв')}else{tab='tasks';tView=t.id;tEdit=null;opView=null;setCat=null}}render();const id=e.notification.id;if(id&&e.actionId!=='tap')L.removeDeliveredNotifications&&L.removeDeliveredNotifications({notifications:[{id}]}).catch(()=>{});return}
+ if(x&&x.share){tab='today';opView=null;opEdit=false;setCat=null;render();setTimeout(shareDay,700);return}if(x&&x.two&&e.actionId!=='later'){const k=dkey();if(!day(k)[x.two]&&!(S.two&&S.two.stage==='run')){tab='today';opView=null;opEdit=false;startTwo(x.two,NU().start,false)}}})})();
 (()=>{const C=window.Capacitor,A=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App;if(A)A.addListener('backButton',()=>{if(!goBack())A.minimizeApp()})})();
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab){tab=t;render()}});
 if(!TABS.some(x=>x[0]===tab))tab='today';
