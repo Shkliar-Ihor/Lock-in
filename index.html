@@ -233,7 +233,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.25',NEWS='Почати з 2 хв, штурхани і звіт другу. Налаштування тепер за категоріями.';
+const KEY='lockin.v1',VER='2.26',NEWS='Сповіщення доручень: кнопки «Виконано» і «Через 30 хв», тепер у кольорі Lock-in.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -803,7 +803,7 @@ let nsT,nPerm='';
 function nativeSchedule(){clearTimeout(nsT);nsT=setTimeout(async()=>{const L=LN();if(!L)return;try{
  let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();nPerm=p.display;if(p.display!=='granted')return;
  const pend=await L.getPending(),old=pend.notifications.filter(n=>n.id!==3&&n.id!==4);if(old.length)await L.cancel({notifications:old.map(n=>({id:n.id}))});
- const list=[],used=new Set(),sh=shellOK(),at=(id,title,body,sch,cat,ov)=>{const n={id,title,body,smallIcon:'ic_stat_lockin',schedule:Object.assign({allowWhileIdle:true},sch)};if(sh){n.channelId=chanOf(cat,ov);used.add(n.channelId)}list.push(n)};
+ const list=[],used=new Set(),sh=shellOK(),at=(id,title,body,sch,cat,ov)=>{const n={id,title,body,smallIcon:'ic_stat_lockin',iconColor:'#E5262B',schedule:Object.assign({allowWhileIdle:true},sch)};if(sh){n.channelId=chanOf(cat,ov);used.add(n.channelId)}list.push(n)};
  const sm=((toMin(S.settings.sleep)-30)%1440+1440)%1440;
  at(1,'Через 30 хв — телефон на зарядку','Не біля ліжка. Завтрашній ти скаже дякую.',{on:{hour:Math.floor(sm/60),minute:sm%60}},'sleep');
  const B=S.settings.bus;if(B.on){const q=busPlan();const st=[...q.steps.map((x,i)=>[x.t,i===0?'Підйом: '+x.n:x.n,i===0?goalName()+' о '+hm(q.bus)+'. '+x.m+' хв.':(x.d||x.m+' хв.')]),[q.leave-5,'Взувайся','Виходиш через 5 хвилин.'],[q.leave,'Виходь зараз','Встигаєш спокійно, без бігу.']].slice(-9);
