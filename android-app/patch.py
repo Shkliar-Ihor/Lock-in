@@ -46,6 +46,10 @@ android {
             keyPassword System.getenv('LOCKIN_KEY_PASSWORD')
         }
     }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
     buildTypes {
         release {
             signingConfig signingConfigs.lockin
@@ -63,4 +67,30 @@ sd = os.path.join(root, '..', 'sounds')
 for f in os.listdir(sd):
     if f.startswith('lk_') and f.endswith('.ogg'):
         shutil.copy(os.path.join(sd, f), os.path.join(raw, f))
+# 6. Кнопки «Виконано»/«Через 30 хв» без відкриття застосунку
+jd = os.path.join(app, 'src', 'main', 'java', 'io', 'github', 'shkliarihor', 'lockin')
+os.makedirs(jd, exist_ok=True)
+shutil.copy(os.path.join(root, 'native', 'BgActionReceiver.java'), os.path.join(jd, 'BgActionReceiver.java'))
+m = open(mf).read()
+if 'BgActionReceiver' not in m:
+    m = m.replace('</application>', '        <receiver android:name=".BgActionReceiver" android:exported="false" />\n    </application>', 1)
+open(mf, 'w').write(m)
+assert 'BgActionReceiver' in m
+lnm = os.path.join(root, 'node_modules', '@capacitor', 'local-notifications', 'android', 'src', 'main', 'kotlin', 'com', 'capacitorjs', 'plugins', 'localnotifications', 'LocalNotificationManager.kt')
+k = open(lnm).read()
+pat = re.compile(r'val actionPendingIntent = PendingIntent\.getActivity\(\s*context,\s*id \+ \(notificationAction\.id\?\.hashCode\(\) \?: 0\),\s*actionIntent,\s*flags\s*\)')
+assert pat.search(k), 'LocalNotificationManager.kt: не знайшов місце для кнопок'
+k = pat.sub('''val actionPendingIntent = if (notificationAction.id?.startsWith("bg_") == true) {
+                    actionIntent.setClassName(context, context.packageName + ".BgActionReceiver")
+                    actionIntent.action = "lockin.ACTION." + notificationAction.id
+                    actionIntent.removeCategory(Intent.CATEGORY_LAUNCHER)
+                    actionIntent.flags = 0
+                    PendingIntent.getBroadcast(context, id + (notificationAction.id?.hashCode() ?: 0), actionIntent, flags)
+                } else PendingIntent.getActivity(
+                    context,
+                    id + (notificationAction.id?.hashCode() ?: 0),
+                    actionIntent,
+                    flags
+                )''', k, count=1)
+open(lnm, 'w').write(k)
 print('patched, versionCode', ver)

@@ -250,7 +250,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.27',NEWS='Журнал: виконані доручення видно в кожному дні — і в календарі, і в записах.';
+const KEY='lockin.v1',VER='2.28',NEWS='Кнопки в сповіщеннях доручень тепер працюють без відкриття Lock-in (з новим APK).';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -770,6 +770,13 @@ const sndCfg=k=>{const c=S.settings.snd.cat[k]||{},d=CATS.find(x=>x[0]===k);retu
 const sndLvl=k=>{const G=S.settings.snd,c=sndCfg(k);if(G.mute||c.m)return 0;const e=G.master/100*c.v/100;return e<.125?0:[25,50,75,100].reduce((a,b)=>Math.abs(b/100-e)<Math.abs(a/100-e)?b:a)};
 const chanOf=(k,ov)=>{const s=ov||sndCfg(k).s,l=sndLvl(k);return !l?'lk_tysha':s==='sys'?'lk_sys':'lk_'+s+'_'+l};
 const shellOK=()=>/LockinShell\/[2-9]/.test(navigator.userAgent);
+const bgOK=()=>/LockinShell\/([5-9]|\d\d)/.test(navigator.userAgent);
+const PREF=()=>{const C=window.Capacitor;return C&&C.Plugins&&C.Plugins.Preferences};
+function syncClosed(){const P=PREF();if(!P||!bgOK())return;P.set({key:'lockin.closed',value:JSON.stringify(S.tasks.filter(t=>t.done).map(t=>t.id))}).catch(()=>{})}
+let bgBusy=false;
+async function applyBg(){const P=PREF();if(!P||!bgOK()||bgBusy)return;bgBusy=true;try{const r=await P.get({key:'lockin.bg'});if(!r||!r.value)return;await P.remove({key:'lockin.bg'});let a=[];try{a=JSON.parse(r.value)}catch(e){}
+ let dn=0,sn=0;for(const o of a){const t=S.tasks.find(q=>q.id===o.task);if(!t||t.done)continue;if(o.a==='bg_done'){t.done=true;t.status='done';t.closed=o.t||Date.now();dn++}else if(o.a==='bg_snooze'){t.remindAt=(o.t||Date.now())+30*60e3;t.reminded=0;sn++}}
+ if(dn||sn){save();render();toast(dn?'Позначено виконаним зі сповіщення: '+dn:'Нагадування перенесено на 30 хв')}}catch(e){}finally{bgBusy=false}}
 let pvA=null;
 function preview(k,ov){if(pvA){pvA.pause();pvA=null}const ch=chanOf(k,ov);if(ch==='lk_tysha')return toast('Звук вимкнено');if(ch==='lk_sys')return toast('Це системний звук телефона');pvA=new Audio('sounds/'+ch+'.ogg');pvA.play().catch(()=>toast('Не вдалося відтворити'))}
 const dWhen=ts=>{const t=ymd(ts),n=Date.now();return (t===ymd(n)?'сьогодні':t===ymd(n-864e5)?'вчора':t.slice(8)+'.'+t.slice(5,7))+' о '+hhmm(ts)};
@@ -926,7 +933,7 @@ function nativeSchedule(){clearTimeout(nsT);nsT=setTimeout(async()=>{const L=LN(
  {const N=NU(),tk=dkey(),ids=Object.keys(NA()).filter(id=>NA()[id]);ids.forEach((id,i)=>{const m0=toMin(NA()[id]);for(let dd=0;dd<7;dd++){const k=shift(tk,dd);if(!opOn(id,k)||(dd===0&&day(k)[id]))continue;
   [m0,N.rep?m0+N.rep:-1].forEach((m,r)=>{if(m<0)return;const w=fromKey(k);w.setHours(0,0,0,0);w.setMinutes(m);if(w.getTime()<Date.now()+5e3)return;
    at(5000+i*20+dd*2+r,twoName(id)+(r?' досі не зроблене':' ще не зроблене'),'Почни лише '+N.start+' хв — далі як захочеш.',{at:w},'tasks');list[list.length-1].extra={two:id};list[list.length-1].actionTypeId='nudge'})}})
-  try{await L.registerActionTypes({types:[{id:'nudge',actions:[{id:'go',title:'▶ Почати '+N.start+' хв',foreground:true},{id:'later',title:'Пізніше'}]},{id:'task',actions:[{id:'done',title:'✓ Виконано'},{id:'snooze',title:'⏰ Через 30 хв'}]}]})}catch(e){}}
+  try{await L.registerActionTypes({types:[{id:'nudge',actions:[{id:'go',title:'▶ Почати '+N.start+' хв',foreground:true},{id:bgOK()?'bg_later':'later',title:'Пізніше'}]},{id:'task',actions:[{id:bgOK()?'bg_done':'done',title:'✓ Виконано'},{id:bgOK()?'bg_snooze':'snooze',title:'⏰ Через 30 хв'}]}]});syncClosed()}catch(e){}}
  if(sh){used.add(chanOf('tasks'));await syncChannels(L,used)}
  await L.schedule({notifications:list});
 }catch(e){console.warn(e)}},400)}
@@ -975,7 +982,7 @@ function goBack(){
  return false}
 (()=>{const L=LN();if(L)L.addListener('localNotificationActionPerformed',e=>{const x=e.notification&&e.notification.extra;if(x&&x.task){const t=S.tasks.find(q=>q.id===x.task);if(t&&!t.done){if(e.actionId==='done'){t.done=true;t.status='done';t.closed=Date.now();save();toast('Виконано: '+t.text)}else if(e.actionId==='snooze'){t.remindAt=Date.now()+30*60e3;t.reminded=0;save();toast('Нагадаю через 30 хв')}else{tab='tasks';tView=t.id;tEdit=null;opView=null;setCat=null}}render();const id=e.notification.id;if(id&&e.actionId!=='tap')L.removeDeliveredNotifications&&L.removeDeliveredNotifications({notifications:[{id}]}).catch(()=>{});return}
  if(x&&x.share){tab='today';opView=null;opEdit=false;setCat=null;render();setTimeout(shareDay,700);return}if(x&&x.two&&e.actionId!=='later'){const k=dkey();if(!day(k)[x.two]&&!(S.two&&S.two.stage==='run')){tab='today';opView=null;opEdit=false;startTwo(x.two,NU().start,false)}}})})();
-(()=>{const C=window.Capacitor,A=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App;if(A)A.addListener('backButton',()=>{if(!goBack())A.minimizeApp()})})();
+(()=>{const C=window.Capacitor,A=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App;if(A){A.addListener('backButton',()=>{if(!goBack())A.minimizeApp()});A.addListener('resume',()=>applyBg())}applyBg()})();
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab){tab=t;render()}});
 if(!TABS.some(x=>x[0]===tab))tab='today';
 try{const pv=localStorage.getItem('lockin.ver');if(pv!==VER){localStorage.setItem('lockin.ver',VER);if(pv)setTimeout(()=>toast('Оновлено до версії '+VER+': '+NEWS),400)}}catch(e){}
