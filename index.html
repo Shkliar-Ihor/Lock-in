@@ -250,7 +250,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.28',NEWS='Кнопки в сповіщеннях доручень тепер працюють без відкриття Lock-in (з новим APK).';
+const KEY='lockin.v1',VER='2.29',NEWS='Сповіщення: виправлення після нового APK.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -718,7 +718,7 @@ function setView(SEC,perm){const APK='<a href="https://github.com/Shkliar-Ihor/L
  <p class="note" style="text-align:center;margin-top:20px">Lock-in, версія ${VER}</p>`;
  const c=SCATS.find(x=>x[0]===setCat);if(!c){setCat=null;return setView(SEC,perm)}
  let top='';if(setCat==='notif'){
-  if(isApp()){if(nPerm==='denied')top='<p class="note" style="color:var(--red)">Сповіщення заборонені. Увімкни їх: Налаштування телефона → Застосунки → Lock-in → Сповіщення.</p>';if(!shellOK())top+='<p class="note">Є нова версія застосунку: '+APK+'. Ставиться поверх, записи лишаються.</p>'}
+  if(isApp()){const ne=localStorage.getItem('lockin.nerr'),be=localStorage.getItem('lockin.bgerr');if(ne)top+='<p class="note" style="color:var(--red)">Сповіщення не ставляться: '+esc(ne)+'</p>';if(be)top+='<p class="note">Кнопки без відкриття вимкнено: '+esc(be)+'</p>';if(nPerm==='denied')top+='<p class="note" style="color:var(--red)">Сповіщення заборонені. Увімкни їх: Налаштування телефона → Застосунки → Lock-in → Сповіщення.</p>';if(!shellOK())top+='<p class="note">Є нова версія застосунку: '+APK+'. Ставиться поверх, записи лишаються.</p>'}
   else top=(perm==='granted'?'':perm==='unsupported'?'<p class="note">Цей браузер не підтримує сповіщення.</p>':'<button class="primary" id="nperm" style="width:100%;margin-bottom:12px">Увімкнути сповіщення</button>')+'<p class="note">Щоб нагадування приходили й при закритому застосунку, встанови версію для Android: '+APK+'.</p>'}
  return `<header class="sub"><button data-setback="1" aria-label="Назад">‹</button><div><h1 style="font-size:28px">${c[2]}</h1></div></header>${top}${c[3].map(x=>SEC[x[0]]).join('')}`}
 function settings(){
@@ -770,7 +770,7 @@ const sndCfg=k=>{const c=S.settings.snd.cat[k]||{},d=CATS.find(x=>x[0]===k);retu
 const sndLvl=k=>{const G=S.settings.snd,c=sndCfg(k);if(G.mute||c.m)return 0;const e=G.master/100*c.v/100;return e<.125?0:[25,50,75,100].reduce((a,b)=>Math.abs(b/100-e)<Math.abs(a/100-e)?b:a)};
 const chanOf=(k,ov)=>{const s=ov||sndCfg(k).s,l=sndLvl(k);return !l?'lk_tysha':s==='sys'?'lk_sys':'lk_'+s+'_'+l};
 const shellOK=()=>/LockinShell\/[2-9]/.test(navigator.userAgent);
-const bgOK=()=>/LockinShell\/([5-9]|\d\d)/.test(navigator.userAgent);
+const bgOK=()=>/LockinShell\/([5-9]|\d\d)/.test(navigator.userAgent)&&!localStorage.getItem('lockin.bgoff');
 const PREF=()=>{const C=window.Capacitor;return C&&C.Plugins&&C.Plugins.Preferences};
 function syncClosed(){const P=PREF();if(!P||!bgOK())return;P.set({key:'lockin.closed',value:JSON.stringify(S.tasks.filter(t=>t.done).map(t=>t.id))}).catch(()=>{})}
 let bgBusy=false;
@@ -935,7 +935,9 @@ function nativeSchedule(){clearTimeout(nsT);nsT=setTimeout(async()=>{const L=LN(
    at(5000+i*20+dd*2+r,twoName(id)+(r?' досі не зроблене':' ще не зроблене'),'Почни лише '+N.start+' хв — далі як захочеш.',{at:w},'tasks');list[list.length-1].extra={two:id};list[list.length-1].actionTypeId='nudge'})}})
   try{await L.registerActionTypes({types:[{id:'nudge',actions:[{id:'go',title:'▶ Почати '+N.start+' хв',foreground:true},{id:bgOK()?'bg_later':'later',title:'Пізніше'}]},{id:'task',actions:[{id:bgOK()?'bg_done':'done',title:'✓ Виконано'},{id:bgOK()?'bg_snooze':'snooze',title:'⏰ Через 30 хв'}]}]});syncClosed()}catch(e){}}
  if(sh){used.add(chanOf('tasks'));await syncChannels(L,used)}
- await L.schedule({notifications:list});
+ try{await L.schedule({notifications:list});if(localStorage.getItem('lockin.nerr')){localStorage.removeItem('lockin.nerr');render()}}
+ catch(e){const m=String(e&&e.message||e);const was=localStorage.getItem('lockin.nerr');localStorage.setItem('lockin.nerr',m);
+  if(bgOK()){localStorage.setItem('lockin.bgoff','1');localStorage.setItem('lockin.bgerr',m);nativeSchedule()}else if(was!==m){toast('Сповіщення не поставились: '+m);render()}}
 }catch(e){console.warn(e)}},400)}
 async function syncChannels(L,used){
  const have=(await L.listChannels()).channels.map(c=>c.id);
