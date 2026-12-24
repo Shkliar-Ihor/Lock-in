@@ -162,6 +162,22 @@ nav .badge{background:var(--red);color:#fff;border-radius:9px;font-size:11px;pad
 #two .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px}#two .row2 button{margin-top:0;background:#2a0d0f;color:#fff;border:1.5px solid var(--red)}#two .gh{background:transparent;border:0;color:#8a8782}
 .cat{display:grid;grid-template-columns:48px minmax(0,1fr) 16px;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px;color:var(--ink)}.cat .ci{width:48px;height:48px;border-radius:14px;background:#24242a;display:grid;place-items:center;color:var(--red)}.cat b{display:block;font-size:18px}.cat small{display:block;color:var(--dim);font-size:14px;margin-top:3px;line-height:1.35;font-weight:400}.cat .ch{color:#6d6a66;font-size:22px}
 .sharebtn{width:100%;margin-top:12px;min-height:54px;border-radius:14px;font:700 16px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px}
+#wr,#wrinv{position:fixed;inset:0;z-index:100;color:#fff;font-family:Inter,sans-serif;display:flex;flex-direction:column;padding:18px 22px 28px;overflow:auto;user-select:none}
+#wr .bars{display:flex;gap:4px;margin-top:6px}#wr .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}#wr .bars i.f{background:#fff}
+#wr .tp,#wrinv .tp{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:600 13px Inter;color:rgba(255,255,255,.75);letter-spacing:.08em;text-transform:uppercase}
+#wr .x,#wrinv .x{font-size:24px;color:#fff;background:transparent;border:0;min-height:40px;width:44px;padding:0}
+#wr .mid,#wrinv .mid{flex:1;display:flex;flex-direction:column;justify-content:center}
+#wr .eb,#wrinv .eb{font:700 15px Inter;letter-spacing:.14em;text-transform:uppercase;color:#ff5a5f}
+#wr .num{font:700 140px/0.9 Oswald,sans-serif;letter-spacing:-.02em;margin:10px 0}
+#wr h1,#wrinv h1{font:700 44px/1.02 Oswald,sans-serif;text-transform:uppercase;margin:8px 0;color:#fff}
+#wr p,#wrinv p{font:400 18px/1.45 Inter;color:rgba(255,255,255,.8);margin:8px 0}
+#wr .pill{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 14px;font:600 14px Inter;margin:4px 6px 0 0}
+#wr .grid{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;margin:18px 0}#wr .grid i{aspect-ratio:1;border-radius:2px;background:#26262c}#wr .grid i.ok{background:var(--ok)}#wr .grid i.half{background:#f5c542}#wr .grid i.miss{background:var(--red)}
+#wr .anti{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.06);border-radius:16px;padding:12px 14px;margin-top:10px}#wr .anti span{font-size:30px}#wr .anti b{display:block;font-size:16px}#wr .anti small{color:rgba(255,255,255,.6);font-size:14px}
+#wr .wrc{background:#0e0e10;border-radius:24px;padding:22px;border:1px solid rgba(255,255,255,.12)}#wr .wrg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}#wr .wrg .v{font:700 32px Oswald}#wr .wrg small{color:var(--dim);font-size:13px}
+.wrb{display:block;width:100%;min-height:56px;border-radius:16px;font:700 17px Inter;margin-top:10px}
+.bg1{background:radial-gradient(120% 80% at 80% 0%,#5a0d10 0,#0e0e10 60%)}.bg2{background:radial-gradient(120% 90% at 10% 100%,#7a1216 0,#0e0e10 60%)}.bg3{background:linear-gradient(160deg,#e5262b 0,#7a0c10 55%,#0e0e10 100%)}.bg4{background:radial-gradient(100% 70% at 50% 30%,#123a32 0,#0e0e10 65%)}.bg5{background:radial-gradient(100% 70% at 50% 20%,#4a3a0c 0,#0e0e10 65%)}
+#wrban{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:linear-gradient(110deg,#e5262b,#8a0f13);border:0;border-radius:18px;padding:14px 16px;margin:0 0 14px;color:#fff}#wrban b{display:block;font:700 18px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em}#wrban small{font-size:13px;opacity:.85;font-weight:400}#wrban .g{font-size:30px}#wrban .a{margin-left:auto;font-size:22px}
 </style>
 </head>
 <body>
@@ -233,7 +249,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.26',NEWS='Сповіщення доручень: кнопки «Виконано» і «Через 30 хв», тепер у кольорі Lock-in.';
+const KEY='lockin.v1',VER='2.26',NEWS='Кнопки «Виконано» і «Через 30 хв» у сповіщеннях доручень. А наприкінці року — сюрприз 🎁';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -246,6 +262,82 @@ const shift=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return dkey(new 
 const day=k=>S.days[k]||(S.days[k]={});
 const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+// ===== Підсумки року («Твій рік у Lock-in»)
+const wrYear=()=>{const n=new Date(Date.now()-5*3600e3),m=n.getMonth(),d=n.getDate();if(m===11&&d>=28)return n.getFullYear();if(m===0)return n.getFullYear()-1;return 0};
+const WR=()=>S.wr||(S.wr={seen:{},goal:{}});
+const plural=(n,a,b,c)=>{const t=Math.abs(n)%100,u=t%10;return t>10&&t<20?c:u===1?a:u>=2&&u<=4?b:c};
+const ruMon=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
+const fmtD=k=>{const d=fromKey(k);return d.getDate()+' '+MONTHS[d.getMonth()]};
+function wrStats(Y){
+ const tk=dkey(),end=tk<Y+'-12-31'?tk:Y+'-12-31';
+ const used=Object.keys(S.days).filter(k=>k.startsWith(Y+'-')&&k<=end).filter(k=>{const d=S.days[k];return Object.values(d).some(v=>v===true)||d.note||d.bed||d.mood}).sort();
+ if(!used.length)return null;
+ const first=used[0],keys=[];for(let k=first;k<=end;k=shift(k,1))keys.push(k);
+ const st=keys.map(k=>{const d=S.days[k]||{},r=required(k),n=r.filter(a=>d[a]).length;return n===r.length?'ok':n?'half':'miss'});
+ const ideal=st.filter(x=>x==='ok').length,half=st.filter(x=>x==='half').length,miss=st.filter(x=>x==='miss').length;
+ let best=0,bs=0,be=0,cur=0,cs=0,gap=0,gs=0,ge=0,cg=0,cgs=0,comeback=0;
+ keys.forEach((k,i)=>{if(st[i]==='ok'){if(!cur)cs=i;cur++;if(cur>best){best=cur;bs=cs;be=i}if(cg>=1&&i>0)comeback++;cg=0}else{cur=0;if(!cg)cgs=i;cg++;if(cg>gap){gap=cg;gs=cgs;ge=i}}});
+ const ids=['cal','train','study','sleep',...CUST().filter(c=>c.days).map(c=>'x_'+c.id)];
+ const cnt={},req={};ids.forEach(id=>{cnt[id]=0;req[id]=0});
+ keys.forEach(k=>{const d=S.days[k]||{};ids.forEach(id=>{if((id==='sleep'||opOn(id,k)))req[id]++;if(d[id])cnt[id]++})});
+ const act=ids.filter(id=>req[id]>=3);
+ const champ=act.slice().sort((a,b)=>cnt[b]-cnt[a])[0]||'study',hard=act.slice().sort((a,b)=>cnt[a]/req[a]-cnt[b]/req[b])[0]||'sleep';
+ let studyMin=0;keys.forEach(k=>{const d=S.days[k]||{};studyMin+=d.study?Math.max(d.sm||0,S.settings.study):(d.sm||0)});
+ const L=G().log||{};let trains=0,kg=0,rec=null;keys.forEach(k=>{const e=L[k];if((S.days[k]||{}).train||e&&Object.keys(e).length)trains++;if(e)for(const[ex,sets]of Object.entries(e))for(const[w,r]of sets){kg+=(+w||0)*(+r||0);if(+w&&(!rec||+w>rec.w))rec={ex,w:+w,r:+r}}});
+ const mon={};keys.forEach((k,i)=>{if(st[i]==='ok'){const m=+k.slice(5,7)-1;mon[m]=(mon[m]||0)+1}});const bm=Object.keys(mon).sort((a,b)=>mon[b]-mon[a])[0];
+ const tdone=S.tasks.filter(t=>t.status==='done'&&t.closed&&new Date(t.closed).getFullYear()===Y);const fr={};tdone.forEach(t=>{if(t.from)fr[t.from]=(fr[t.from]||0)+1});const boss=Object.keys(fr).sort((a,b)=>fr[b]-fr[a])[0];
+ const bedM=keys.map(k=>(S.days[k]||{}).bed).filter(Boolean).map(t=>{let m=toMin(t);if(m<12*60)m+=1440;return m});
+ const avgBed=bedM.length?Math.round(bedM.reduce((a,b)=>a+b,0)/bedM.length)%1440:null,lateBed=bedM.length?Math.max(...bedM)%1440:null;
+ const moods=keys.map(k=>(S.days[k]||{}).mood).filter(Boolean).map(Number),mood=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):null;
+ const short=keys.length<60;
+ const wk=a=>a.filter(x=>x==='ok').length;
+ const TYPES={cal:['Залізний ранок','🌅'],train:['Сталеві м’язи','🏋️'],study:['Вічний студент','📚'],sleep:['Майстер сну','🌙']};
+ const type=comeback>=3&&gap>=3?['Майстер камбеків','🔁']:TYPES[champ]||['Свій шлях','🚩'];
+ return {Y,first,keys,st,ideal,half,miss,best,bs:keys[bs],be:keys[be],gap,gs:keys[gs],ge:keys[ge],comeback,champ,hard,cnt,req,studyH:Math.round(studyMin/6)/10,trains,kg:Math.round(kg),rec,bm,bmN:mon[bm]||0,tdone:tdone.length,boss,bossN:boss?fr[boss]:0,avgBed,lateBed,mood,short,w1:wk(st.slice(0,7)),w2:wk(st.slice(-7)),type,
+  anti:gap>=3||(miss/keys.length>=.3&&keys.length>=7)};
+}
+const CHEER_OWN=['Серія обнулилась. Ти — ні.','Пропущений день — це кома, а не крапка.','Найкращі камбеки починаються з поганих тижнів.','Цей рік був чернеткою. Наступний переписуємо начисто.','Ти вже бачив, як виглядає дно. Тепер — як виглядає верх.','Важкі дні не скасовують того, що ти не здався.'];
+const CHEER_Q=[['Сім разів упади — вісім разів підведись.','японське прислів’я'],['Неважливо, як повільно ти йдеш, головне — не зупинятися.','приписують Конфуцію'],['Успіх — це йти від поразки до поразки, не втрачаючи запалу.','приписують Черчиллю'],['Навіщо ми падаємо? Щоб навчитися підніматися.','«Бетмен: Початок»'],['Дисципліна — це пам’ятати, чого ти хочеш.','Девід Кемпбелл']];
+function wrCheer(s){const o=CHEER_OWN[(s.Y+s.miss)%CHEER_OWN.length],q=CHEER_Q[(s.Y+s.gap)%CHEER_Q.length];
+ return `<p style="margin-top:18px;color:#fff;font-weight:600;font-size:20px">Але ти старався — і повертався. ${o}</p><p style="font-style:italic">«${q[0]}»<br><small style="font-style:normal;color:rgba(255,255,255,.55)">— ${q[1]}</small></p><p style="color:#fff">Тож далі — тільки вперед 💪</p>`}
+let wrI=0,wrOn=false;
+function wrSlides(s){const Y=s.Y,out=[],n=(v,c)=>{const t=String(c||v);return `<div class="num" data-cnt="${v}" style="${t.length>6?'font-size:84px':t.length>4?'font-size:110px':''}">${t}</div>`};
+ out.push(['bg3',`<div class="mid"><div class="eb">${s.short?'Твій старт':'Твій рік'}</div><h1 style="font-size:58px">${Y}.<br>${s.short?'Рік, коли<br>ти почав':'Рік, який ти<br>не злив'}</h1><p>${s.keys.length} ${plural(s.keys.length,'день','дні','днів')} з Lock-in — з ${fmtD(s.first)}.</p></div>`]);
+ out.push(['bg1',`<div class="mid"><div class="eb">Ідеальні дні</div>${n(s.ideal)}<h1>${plural(s.ideal,'день','дні','днів')} ти закрив<br>усі опори</h1><p>${s.half?'І ще '+s.half+' '+plural(s.half,'день','дні','днів')+' — частково. Це теж не нуль.':'Без жодного «частково». Сильно.'}</p></div>`]);
+ if(s.short)out.push(['bg2',`<div class="mid"><div class="eb">Перший тиждень → останній</div><div class="num" style="font-size:110px">${s.w1} → ${s.w2}</div><h1>ідеальних днів<br>за тиждень</h1><p>${s.w2>s.w1?'Ріст видно неозброєним оком.':s.w2===s.w1?'Тримаєш рівень. Далі — тільки вгору.':'Старт був бадьорим. Час повертати темп.'}</p></div>`]);
+ if(s.best)out.push(['bg2',`<div class="mid"><div class="eb">Найдовша серія</div><div style="font-size:64px">🔥</div>${n(s.best)}<h1>${plural(s.best,'день','дні','днів')} поспіль</h1><p>${s.best>1?'З '+fmtD(s.bs)+' по '+fmtD(s.be)+'.':fmtD(s.bs)+'.'}${s.comeback?' А ще ти '+s.comeback+' '+plural(s.comeback,'раз','рази','разів')+' повертався після пропуску.':''}</p></div>`]);
+ if(s.studyH>0)out.push(['bg1',`<div class="mid"><div class="eb">Навчання</div>${n(s.studyH,s.studyH+' год')}<h1>навчання<br>без телефону</h1><p>Це як ${Math.max(1,Math.round(s.studyH/2))} ${plural(Math.max(1,Math.round(s.studyH/2)),'фільм','фільми','фільмів')} — тільки в голові лишилось більше.</p></div>`]);
+ if(s.trains)out.push(['bg1',`<div class="mid" style="align-items:flex-start"><div class="eb">Тренування</div><div class="fig" style="color:var(--red);margin:6px 0 0 -14px">${FIG_TRAIN.replace('width="44" height="44"','width="150" height="150"')}</div>${s.kg?(s.kg>=10000?n(Math.round(s.kg/1000),Math.round(s.kg/1000)+' т'):n(s.kg,s.kg.toLocaleString('uk'))):n(s.trains)}<h1>${s.kg?(s.kg>=10000?'тонн піднято':'кг піднято'):plural(s.trains,'тренування','тренування','тренувань')}</h1><p>${s.kg?'За '+s.trains+' '+plural(s.trains,'тренування','тренування','тренувань')+'. Це приблизно '+(s.kg>=1400?Math.round(s.kg/1400)+' '+plural(Math.round(s.kg/1400),'автомобіль','автомобілі','автомобілів')+' 🚗':Math.max(1,Math.round(s.kg/80))+' '+plural(Math.max(1,Math.round(s.kg/80)),'людину','людини','людей')+' 🧍')+'.':'Кожне — плюс до сили.'}</p>${s.rec?`<span class="pill">Рекорд: ${esc(s.rec.ex)} ${s.rec.w} кг × ${s.rec.r}</span>`:''}</div>`]);
+ const days=[];const f=fromKey(Y+'-01-01');for(let i=0;i<365;i++){const k=ckey(new Date(f.getFullYear(),0,1+i));const j=s.keys.indexOf(k);days.push(j<0?'':s.st[j])}
+ out.push(['bg1',`<div class="mid"><div class="eb">Твій рік квадратиками</div><h1>${Y} —<br>один погляд</h1><div class="grid">${days.map(x=>`<i class="${x}"></i>`).join('')}</div><div><span class="pill">🟩 Все</span><span class="pill">🟨 Частково</span><span class="pill">🟥 Пропуск</span></div>${s.bmN?`<p style="margin-top:14px">Найкращий місяць — <b style="color:#fff">${ruMon[s.bm]}</b>: ${s.bmN} ${plural(s.bmN,'ідеальний день','ідеальні дні','ідеальних днів')}.</p>`:''}</div>`]);
+ if(s.tdone)out.push(['bg2',`<div class="mid"><div class="eb">Доручення</div>${n(s.tdone)}<h1>${plural(s.tdone,'доручення','доручення','доручень')}<br>виконано</h1><p>${s.boss?`Найчастіше доручав <b style="color:#fff">${esc(s.boss)}</b> — ${s.bossN} ${plural(s.bossN,'раз','рази','разів')}. Передай привіт 😄`:'Сказали — зробив. Так і треба.'}</p></div>`]);
+ if(s.avgBed!=null||s.mood)out.push(['bg4',`<div class="mid"><div class="eb" style="color:#2fb39a">Сон і самопочуття</div>${s.avgBed!=null?`<div class="num" style="font-size:120px">${hm(s.avgBed)}</div><h1>твій середній<br>відбій</h1>`:''}${s.mood?`<p>Середнє самопочуття — <b style="color:#fff">${s.mood} з 5</b>.</p>`:''}</div>`]);
+ if(s.anti){const lines=[];if(s.gap>=3)lines.push(['😴',s.gap+' '+plural(s.gap,'день','дні','днів')+' поспіль без повної серії',s.gap>1?'з '+fmtD(s.gs)+' по '+fmtD(s.ge):fmtD(s.gs)]);
+  const hr=s.req[s.hard]?Math.round(100*s.cnt[s.hard]/s.req[s.hard]):0;lines.push(['🙈','«'+twoName(s.hard)+'» — найчастіше пропускав','лише '+hr+'% днів']);
+  if(s.lateBed!=null&&s.lateBed<6*60)lines.push(['🦉','Найпізніший відбій — '+hm(s.lateBed),'нічний воїн, не інакше']);
+  if(s.miss)lines.push(['🫠',s.miss+' '+plural(s.miss,'день','дні','днів')+' — повний нуль','буває навіть у найкращих']);
+  out.push(['bg5',`<div class="mid"><div class="eb" style="color:#f5c542">Антирекорди року</div><h1>Не все було<br>гладко 😅</h1>${lines.map(([e,a,b])=>`<div class="anti"><span>${e}</span><div><b>${a}</b><small>${b}</small></div></div>`).join('')}${wrCheer(s)}</div>`])}
+ out.push(['bg4',`<div class="mid"><div class="eb" style="color:#2fb39a">Твій тип</div><div style="font-size:90px;margin:8px 0">${s.type[1]}</div><h1 style="font-size:56px">${s.type[0]}</h1><p>Опора-чемпіон — «${twoName(s.champ)}»: ${s.cnt[s.champ]} ${plural(s.cnt[s.champ],'раз','рази','разів')}.${s.hard!==s.champ?' Найважче давалась «'+twoName(s.hard)+'».':''}</p></div>`]);
+ const g=(WR().goal||{})[Y+1]||'';
+ out.push(['bg3',`<div class="mid"><div class="card wrc"><div style="font:700 30px Oswald">LOCK<span style="color:var(--red)">-</span>IN · ${Y}</div><div class="wrg">${[[s.ideal,'ідеальних днів'],['🔥 '+s.best,'найдовша серія'],[s.studyH+' год','навчання'],[s.trains,'тренувань'],[s.kg?(s.kg>=1000?(s.kg/1000).toFixed(1)+' т':s.kg+' кг'):'—','піднято'],[s.tdone,'доручень']].map(([a,l])=>`<div><div class="v">${a}</div><small>${l}</small></div>`).join('')}</div><div style="margin-top:12px;color:var(--dim);font-size:14px">Тип: <b style="color:#fff">${s.type[0]} ${s.type[1]}</b></div></div><label for="wrgoal" style="color:#fff;margin-top:14px">Моя ціль на ${Y+1}</label><input id="wrgoal" maxlength="60" placeholder="Напр.: серія 100 днів" value="${esc(g)}"></div><button class="primary wrb" data-wrshare="1">Поділитися</button>`]);
+ return out}
+function wrOpen(i){const s=wrStats(wrYear()||new Date().getFullYear());if(!s){toast('Ще немає даних за рік');return}wrOn=true;wrI=i||0;wrDraw()}
+function wrDraw(){const s=wrStats(wrYear()||new Date().getFullYear()),sl=wrSlides(s);wrI=Math.max(0,Math.min(wrI,sl.length-1));let d=document.getElementById('wr');if(!d){d=document.createElement('div');d.id='wr';document.body.appendChild(d)}
+ d.className=sl[wrI][0];d.innerHTML=`<div class="bars">${sl.map((_,i)=>`<i class="${i<=wrI?'f':''}"></i>`).join('')}</div><div class="tp"><span>${s.short?'Твій старт':'Твій '+s.Y} · Lock-in</span><button class="x" data-wrx="1" aria-label="Закрити">✕</button></div>${sl[wrI][1]}`;
+ d.querySelectorAll('[data-cnt]').forEach(e=>{const to=+e.dataset.cnt,txt=e.textContent;if(!(to>1))return;const t0=performance.now(),fmt=v=>txt.replace(String(to.toLocaleString('uk')),Math.round(v).toLocaleString('uk')).replace(String(to),Math.round(v));const step=t=>{const p=Math.min(1,(t-t0)/900),v=to*(1-Math.pow(1-p,3));e.textContent=p<1?fmt(v):txt;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function wrClose(){wrOn=false;const d=document.getElementById('wr');d&&d.remove();const g=$('#wrgoal');if(g){WR().goal[(wrYear()||new Date().getFullYear())+1]=g.value.trim();save()}render()}
+document.addEventListener('click',e=>{const d=document.getElementById('wr');if(!d||!d.contains(e.target))return;
+ if(e.target.closest('[data-wrx]')){wrClose();return}
+ if(e.target.closest('[data-wrshare]')){const s=wrStats(wrYear()||new Date().getFullYear()),g=$('#wrgoal');if(g){WR().goal[s.Y+1]=g.value.trim();save()}
+  const t=`🔒 Lock-in · ${s.short?'Мій старт':'Мій'} ${s.Y}\n\n✅ Ідеальних днів: ${s.ideal}\n🔥 Найдовша серія: ${s.best}\n📚 Навчання: ${s.studyH} год\n🏋️ Тренувань: ${s.trains}${s.kg?' · '+s.kg+' кг':''}\n📋 Доручень: ${s.tdone}\n\nТип: ${s.type[0]} ${s.type[1]}${g&&g.value.trim()?'\n🎯 Ціль на '+(s.Y+1)+': '+g.value.trim():''}`;
+  const C=window.Capacitor,SP=C&&C.Plugins&&C.Plugins.Share;(SP&&isApp()?SP.share({text:t,dialogTitle:'Поділитися підсумком'}):navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t).then(()=>toast('Скопійовано'))).catch(()=>{});return}
+ if(e.target.closest('input,label,button'))return;
+ const r=d.getBoundingClientRect();if(e.clientX<r.width*.3){wrI--;wrDraw()}else{const n=wrSlides(wrStats(wrYear()||new Date().getFullYear())).length;if(wrI>=n-1)wrClose();else{wrI++;wrDraw()}}},true);
+function wrBanner(){const Y=wrYear();if(!Y||!wrStats(Y))return '';const sh=wrStats(Y).short;return `<button id="wrban" data-wropen="1"><span class="g">🎁</span><span><b>${sh?'Твій старт у Lock-in':'Твій '+Y+' у Lock-in'}</b><small>Підсумки року · до 31 січня</small></span><span class="a">›</span></button>`}
+function wrInvite(){const Y=wrYear();if(!Y||WR().seen[Y]||!wrStats(Y))return;WR().seen[Y]=1;save();const sh=wrStats(Y).short;
+ const d=document.createElement('div');d.id='wrinv';d.className='bg3';d.innerHTML=`<div class="tp" style="justify-content:flex-end"><button class="x" data-wrinvx="1" aria-label="Закрити">✕</button></div><div class="mid"><div style="font-size:64px">🎁</div><div class="eb" style="color:#fff;opacity:.85">Рік добіг кінця</div><h1 style="font-size:60px">${sh?'Твій старт':'Твій '+Y}<br>у Lock-in</h1><p>Серії, тренування, навчання і трохи гумору. Займе хвилину.</p></div><button class="wrb" style="background:#fff;color:#111" data-wrgo="1">Дивитись</button><button class="wrb" style="background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)" data-wrinvx="1">Пізніше</button>`;document.body.appendChild(d)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wrinvx],[data-wrgo],[data-wropen]');if(!b)return;const i=document.getElementById('wrinv');i&&i.remove();if(b.dataset.wrgo||b.dataset.wropen)wrOpen(0);else render()});
+
 // розрахунок назад від автобуса
 function mSteps(){const B=S.settings.bus;if(!Array.isArray(B.steps)){B.steps=[...(B.cal?[{n:'Встати',m:5,d:'Ноги на підлогу. Склянка води.'},{n:'Зарядка',m:B.cal,d:'По підходу 10 разів — віджимання, присідання, турнік, прес.'}]:[]),{n:B.cal?'Вмитися або швидкий душ, одягнутися':'Встати, вмитися, одягнутися',m:B.prep||15},...(B.eat?[{n:'Чай і сніданок',m:B.eat}]:[])]}return B.steps}
 const isCal=x=>/зарядк/i.test(x.n);
@@ -449,6 +541,7 @@ function today(){
  const need=[];if(!d.study)need.push(nm('study').toLowerCase());if(tr&&!d.train)need.push(nm('train').toLowerCase());
  return `<header><div><h1>Lock<span>-</span>in</h1><div class="date">${fmtDate(k)}</div></div>
  <div class="streak"><div class="big">${st}</div><small>${st===1?'день':st>=2&&st<=4?'дні':'днів'} поспіль</small></div></header>
+ ${wrBanner()}
  <div class="herowrap">${heroHTML()}</div>
  ${morningCard()}
  ${tr?`<button data-tab="gym" class="gymlink">${ICON.dumb}<span><b>${esc(nm('train'))} сьогодні</b><small>${(G().plan[new Date().getDay()]||[]).length} вправ · записати підходи</small></span><span class="arr">›</span></button>`:''}
@@ -850,6 +943,8 @@ setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render()}});
 function toOpori(){const h=document.querySelector('.h2row');if(h)h.scrollIntoView({block:'start'})}
 function goBack(){
+ if(document.getElementById('wrinv')){document.getElementById('wrinv').remove();render();return true}
+ if(wrOn){wrClose();return true}
  if(S.two&&S.two.stage==='end'){S.two=null;save();render();return true}
  if(tab==='set'&&setCat){setCat=null;render();scrollTo(0,0);return true}
  if(tab==='today'&&opEdit){opEdit=false;if(opView==='new'){opView=null;render();toOpori()}else{render();scrollTo(0,0)}return true}
@@ -870,6 +965,8 @@ nativeSchedule();
 render();
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
 
+
+setTimeout(wrInvite,600);
 }
 </script>
 </body>
