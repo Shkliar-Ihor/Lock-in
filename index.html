@@ -250,7 +250,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.26',NEWS='Кнопки «Виконано» і «Через 30 хв» у сповіщеннях доручень. А наприкінці року — сюрприз 🎁';
+const KEY='lockin.v1',VER='2.27',NEWS='Журнал: виконані доручення видно в кожному дні — і в календарі, і в записах.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -582,14 +582,16 @@ function journalForm(k){
 }
 
 let cMon=0,cSel=null;const eOpen=new Set();
+const tasksOn=x=>S.tasks.filter(t=>t.done&&t.status!=='cancel'&&t.closed&&dkey(new Date(t.closed))===x);
+const tasksHTML=x=>{const tk=tasksOn(x);return tk.length?`<div class="esec"><b>Виконані доручення</b>${tk.map(t=>`<div>✓ ${esc(t.title||t.text||t.n||'')}${t.from?` <small style="color:var(--dim)">· ${esc(t.from)}</small>`:''}</div>`).join('')}</div>`:''};
 function entryDetail(x){const d=S.days[x]||{},h=sleepHours(d),g=G().log[x]||{},ex=Object.entries(g).filter(([,a])=>a&&a.length);
- const tk=S.tasks.filter(t=>t.done&&t.status!=='cancel'&&t.closed&&dkey(new Date(t.closed))===x);
+ const tk=tasksOn(x);
  const sec=(t,b)=>`<div class="esec"><b>${t}</b>${b}</div>`;
  return `<div class="edet">${sec('Опори',required(x).map(a=>`<div class="mrow"><span>${esc(aName(a))}</span><button data-ptog="${a}" data-pk="${x}" class="${d[a]?'pok':'pno'}">${d[a]?'✓ Виконано':'✕ Не виконано'}</button></div>`).join(''))}
  ${d.bed||d.wake?sec('Сон',`<div>Ліг о ${esc(d.bed||'—')} · встав о ${esc(d.wake||'—')}${h?' · <b>'+h.toFixed(1)+' год</b>':''}</div>`):''}
  ${d.mood?sec('Самопочуття',`<div>${'●'.repeat(d.mood)}${'○'.repeat(5-d.mood)} ${d.mood}/5</div>`):''}
  ${ex.length?sec('Тренування',ex.map(([n,a])=>`<div>${esc(n)}: ${a.map(fmtSet).join(', ')}</div>`).join('')):''}
- ${tk.length?sec('Виконані доручення',tk.map(t=>`<div>✓ ${esc(t.title||t.text||t.n||'')}</div>`).join('')):''}
+ ${tasksHTML(x)}
  ${d.note?sec('Нотатка',`<p style="margin:0;white-space:pre-wrap">${esc(d.note)}</p>`):''}</div>`}
 const MONN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
 const ANAME={cal:'Зарядка',sleep:'Сон',study:'Навчання',train:'Тренування'};const aName=a=>(ANAME[a]&&nm(a))||((CUST().find(c=>'x_'+c.id===a)||{}).n||'Своя опора');
@@ -604,7 +606,7 @@ function monthCal(){
  for(let dd=1;dd<=dim;dd++){const k=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),st=dayState(k,tk,first);if(cnt[st]!==undefined)cnt[st]++;
   cells+=`<button class="mday ${st} ${k===tk?'today':''} ${k===cSel?'selc':''}" data-cday="${k}" aria-label="${dd}"><i>${dd}</i>${ic[st]||''}</button>`}
  let det='';if(cSel&&cSel.startsWith(y+'-'+String(mo+1).padStart(2,'0'))){const st=dayState(cSel,tk,first),d=S.days[cSel]||{};
-  det=`<div class="mdet"><b>${fmtDate(cSel)}</b>${st==='fut'?'<br>Ще не настав.':`<small>Натисни, щоб змінити</small>`+required(cSel).map(a=>`<div class="mrow"><span>${esc(aName(a))}</span><button data-ptog="${a}" class="${d[a]?'pok':'pno'}">${d[a]?'✓ Виконано':'✕ Не виконано'}</button></div>`).join('')}</div>`}
+  det=`<div class="mdet"><b>${fmtDate(cSel)}</b>${st==='fut'?'<br>Ще не настав.':`<small>Натисни, щоб змінити</small>`+required(cSel).map(a=>`<div class="mrow"><span>${esc(aName(a))}</span><button data-ptog="${a}" class="${d[a]?'pok':'pno'}">${d[a]?'✓ Виконано':'✕ Не виконано'}</button></div>`).join('')+tasksHTML(cSel)}</div>`}
  return acc('month','Місяць',MONN[mo]+' '+y+' · ✓ '+cnt.ok+' · ½ '+cnt.half+' · ✕ '+cnt.miss,`<div class="mcal" style="padding-top:12px"><div class="mh"><button data-cmon="-1" aria-label="Попередній місяць">‹</button><b>${MONN[mo]} ${y}</b><button data-cmon="1" aria-label="Наступний місяць" ${cMon>=0?'disabled style="opacity:.3"':''}>›</button></div>
  <div class="mgrid">${['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(w=>`<span class="wdh">${w}</span>`).join('')}${cells}</div>
  <div class="mleg"><span><b style="background:var(--ok)"></b>Усе виконано (${cnt.ok})</span><span><b style="background:#f2c230"></b>Частково (${cnt.half})</span><span><b style="background:var(--red)"></b>Пропущено (${cnt.miss})</span><span><b style="background:#2c2c33"></b>Ще не настав</span></div>${det}</div>`)}
@@ -615,7 +617,8 @@ function log(){
  const moods=last.map(x=>(S.days[x]||{}).mood).filter(Boolean);
  const good=last.filter((x,i)=>hrs[i]>=7&&(S.days[x]||{}).mood).map(x=>S.days[x].mood),bad=last.filter((x,i)=>hrs[i]!=null&&hrs[i]<7&&(S.days[x]||{}).mood).map(x=>S.days[x].mood);
  const av=a=>a.length?(a.reduce((p,c)=>p+c,0)/a.length).toFixed(1):'—';
- const entries=Object.keys(S.days).sort().reverse().filter(x=>x<=k&&Object.keys(S.days[x]).some(y=>y!=='bedGuess'&&S.days[x][y]));
+ const tkd=new Set(S.tasks.filter(t=>t.done&&t.status!=='cancel'&&t.closed).map(t=>dkey(new Date(t.closed))));
+ const entries=[...new Set(Object.keys(S.days).filter(x=>Object.keys(S.days[x]).some(y=>y!=='bedGuess'&&S.days[x][y])).concat([...tkd]))].sort().reverse().filter(x=>x<=k);
  const TT=(S.wr&&S.wr.titles)||{},TY=Object.keys(TT).sort().reverse();
  const wall=TY.length?`<div class="card wall"><h2 style="margin-top:0">🏆 Стіна звань</h2>${TY.map(y=>{const v=TT[y];return `<div class="wt"><div class="wy">${y}${v.short?'<small>старт</small>':''}</div><div class="wm"><div class="we">${v.t[1]}</div><div><b>${esc(v.t[0])}</b><small>${esc(v.t[2]||'')}</small>${(v.x||[]).length?`<div class="wx">${v.x.map(e=>`<span>${e[1]} ${esc(e[0])}</span>`).join('')}</div>`:''}</div></div></div>`}).join('')}</div>`:'';
  return `<header><div><h1>Журнал</h1><div class="date">Гортай, коли сили волі нема</div></div></header>${wall}
@@ -626,7 +629,7 @@ function log(){
  <p class="note">Зелене — 7+ годин. Самопочуття після 7+ год сну: <b>${av(good)}</b>, після менше 7: <b>${av(bad)}</b> (з 5).</p></div>
  <div style="margin-top:20px">${monthCal()}</div>
  <h2>Записи</h2>
- ${entries.length?entries.map(x=>{const d=S.days[x],h=sleepHours(d),done=required(x).filter(a=>d[a]).length,op=eOpen.has(x);return `<div class="entry ${op?'open':''}"><button class="ehead" data-eopen="${x}"><div><div class="d">${fmtDate(x)}</div><div class="m">${h?'Сон '+h.toFixed(1)+' год · ':''}${d.mood?'Самопочуття '+d.mood+'/5 · ':''}Опори ${done}/${required(x).length}</div></div><span class="chev">›</span></button>${op?entryDetail(x):d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="note">Тут з\'являться твої дні. Почни з першого запису на вкладці «Сьогодні».</p>'}`;
+ ${entries.length?entries.map(x=>{const d=S.days[x]||{},h=sleepHours(d),done=required(x).filter(a=>d[a]).length,op=eOpen.has(x);return `<div class="entry ${op?'open':''}"><button class="ehead" data-eopen="${x}"><div><div class="d">${fmtDate(x)}</div><div class="m">${h?'Сон '+h.toFixed(1)+' год · ':''}${d.mood?'Самопочуття '+d.mood+'/5 · ':''}Опори ${done}/${required(x).length}${tasksOn(x).length?' · Доручень '+tasksOn(x).length:''}</div></div><span class="chev">›</span></button>${op?entryDetail(x):d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="note">Тут з\'являться твої дні. Почни з першого запису на вкладці «Сьогодні».</p>'}`;
 }
 
 function tasks(){
