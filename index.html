@@ -250,7 +250,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.30',NEWS='Ранок: підсвічується крок, який іде зараз.';
+const KEY='lockin.v1',VER='2.31',NEWS='Ранок лишається на екрані сірим після автобуса. Нагадування доручень знову приходять.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -363,14 +363,16 @@ function busPlan(){const b=S.settings.bus,bus=toMin(b.time),leave=bus-b.walk-b.b
 function morningCard(){
  const b=S.settings.bus;if(!b.on)return '';
  const now=new Date(),nm=now.getHours()*60+now.getMinutes(),p=busPlan();
- const todayBus=b.days.includes(now.getDay())&&nm<p.bus+20&&nm>=p.wake-120;
+ const tmB=new Date(now);tmB.setDate(tmB.getDate()+1);const eve=nm>=18*60&&b.days.includes(tmB.getDay());
+ const todayBus=b.days.includes(now.getDay())&&nm>=p.wake-120&&!eve;
 const steps=[...p.steps.map(x=>[x.t,x.n,(x.d?x.d+' · ':'')+x.m+' хв',isCal(x)?'cal':'']),[p.leave-5,'Взуватись','5 хвилин до виходу'],[p.leave,'Виходити',(b.walk?'Дорога '+b.walk+' хв':'')+(b.buf?(b.walk?', ще ':'')+b.buf+' хв запасу':'')],[p.bus,goalName(),'']];
  if(todayBus){
 
   const ci=steps.reduce((a,x,i)=>x[0]<=nm?i:a,-1),cur=ci>=0?steps[ci]:null,next=steps[ci+1],left=next?next[0]-nm:0;
-  const head=!cur?`<span>${esc(steps[0][1])} через <b>${left}</b> хв</span>`:next?`<span>Зараз: <span style="color:var(--ink);font-weight:600">${esc(cur[1])}</span> · ще ${left} хв</span>`:'<span>'+esc(goalName())+' — час!</span>';
+  const over=nm>=p.bus+20;
+  const head=over?'<span>Ранок позаду</span>':!cur?`<span>${esc(steps[0][1])} через <b>${left}</b> хв</span>`:next?`<span>Зараз: <span style="color:var(--ink);font-weight:600">${esc(cur[1])}</span> · ще ${left} хв</span>`:'<span>'+esc(goalName())+' — час!</span>';
   return `<div class="card morning"><div class="mhead"><b>Ранок</b><button class="medit" data-gomorn="1">✎ Змінити</button>${head}</div>
-  ${steps.map((x,i)=>`<div class="step ${i===ci?'cur':'dim'}"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}${x[3]==='cal'&&day(dkey()).cal?'<small class="calok">✓ Зарядку зроблено</small>':''}</span></div>`).join('')}</div>`;
+  ${steps.map((x,i)=>`<div class="step ${i===ci&&!over?'cur':'dim'}"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}${x[3]==='cal'&&day(dkey()).cal?'<small class="calok">✓ Зарядку зроблено</small>':''}</span></div>`).join('')}</div>`;
  }
  const tm=new Date(now);if(nm>=p.bus)tm.setDate(tm.getDate()+1);
  if(!b.days.includes(tm.getDay()))return '';
@@ -934,7 +936,7 @@ function nativeSchedule(){clearTimeout(nsT);nsT=setTimeout(async()=>{const L=LN(
  {const N=NU(),tk=dkey(),ids=Object.keys(NA()).filter(id=>NA()[id]);ids.forEach((id,i)=>{const m0=toMin(NA()[id]);for(let dd=0;dd<7;dd++){const k=shift(tk,dd);if(!opOn(id,k)||(dd===0&&day(k)[id]))continue;
   [m0,N.rep?m0+N.rep:-1].forEach((m,r)=>{if(m<0)return;const w=fromKey(k);w.setHours(0,0,0,0);w.setMinutes(m);if(w.getTime()<Date.now()+5e3)return;
    at(5000+i*20+dd*2+r,twoName(id)+(r?' досі не зроблене':' ще не зроблене'),'Почни лише '+N.start+' хв — далі як захочеш.',{at:w},'tasks');list[list.length-1].extra={two:id};list[list.length-1].actionTypeId='nudge'})}})
-  try{await L.registerActionTypes({types:[{id:'nudge',actions:[{id:'go',title:'▶ Почати '+N.start+' хв',foreground:true},{id:bgOK()?'bg_later':'later',title:'Пізніше'}]},{id:'task',actions:[{id:bgOK()?'bg_done':'done',title:'✓ Виконано'},{id:bgOK()?'bg_snooze':'snooze',title:'⏰ Через 30 хв'}]}]});syncClosed()}catch(e){}}
+  try{await L.registerActionTypes({types:[{id:'nudge',actions:[{id:'go',title:'▶ Почати '+N.start+' хв',foreground:true},{id:bgOK()?'bg_later':'later',title:'Пізніше'}]},{id:'task',actions:[{id:'done',title:'✓ Виконано'},{id:'snooze',title:'⏰ Через 30 хв'}]}]});syncClosed()}catch(e){}}
  if(sh){used.add(chanOf('tasks'));await syncChannels(L,used)}
  try{await L.schedule({notifications:list});if(localStorage.getItem('lockin.nerr')){localStorage.removeItem('lockin.nerr');render()}}
  catch(e){const m=String(e&&e.message||e);const was=localStorage.getItem('lockin.nerr');localStorage.setItem('lockin.nerr',m);
