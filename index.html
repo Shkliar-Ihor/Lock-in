@@ -38,7 +38,7 @@ header h1 span{color:var(--red)}
 .hero{touch-action:pan-y;overflow:hidden}.hero.inR{animation:inR .35s ease-out}.hero.inL{animation:inL .35s ease-out}@keyframes inR{from{transform:translateX(40px);opacity:0}}@keyframes inL{from{transform:translateX(-40px);opacity:0}}
 .morning{border-color:var(--red);margin-top:14px}.mhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.mhead b{font:700 20px Oswald,sans-serif;text-transform:uppercase}.mhead span{color:var(--dim)}.mhead span b{color:var(--red);font-size:24px}
 .medit{min-height:34px;padding:4px 10px;font-size:13px;margin-left:auto}.mstep{display:grid;grid-template-columns:minmax(0,1fr) 64px 34px 34px 34px;gap:6px;align-items:center;margin-top:8px}.mstep input{padding:8px 10px}.mstep button{min-height:40px;padding:0;font-size:16px}
-.step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}.step .tm{font:700 20px Oswald,sans-serif}.step small{display:block;color:var(--dim);font-size:13px}.step.past .tm,.step.past b,.step.past small{opacity:.4}.step .calb{margin-top:8px;opacity:1}.step.now .tm,.step.now b{color:var(--red)}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}.step .tm{font:700 20px Oswald,sans-serif}.step small{display:block;color:var(--dim);font-size:13px}.step.past .tm,.step.past b,.step.past small{opacity:.4}.step .calb{margin-top:8px;opacity:1}.step.now .tm,.step.now b{color:var(--red)}.step.dim .tm,.step.dim b,.step.dim small{opacity:.38}.step.cur{background:linear-gradient(90deg,rgba(229,38,43,.18),rgba(229,38,43,.03));border-radius:14px;border-top-color:transparent;margin:0 -10px;padding:10px;box-shadow:inset 3px 0 0 var(--red)}.step.cur+.step{border-top-color:transparent}.step.cur .tm{color:var(--red)}.step.cur b{color:#fff}.step.cur small{color:var(--ink);opacity:.85}.step .calok{color:var(--ok)!important;opacity:1!important}
 .proglink{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:16px;margin-bottom:16px;border-radius:16px;background:linear-gradient(120deg,#3a0e10,#18181c);border-color:var(--red)}
 .proglink svg{color:var(--red)}.proglink b{display:block;font:700 22px Oswald,sans-serif;text-transform:uppercase}.proglink small{color:var(--dim);font-weight:400}.proglink .arr{font-size:28px;color:var(--red)}
 header.sub{justify-content:flex-start}header.sub button{width:48px;height:48px;padding:0;font-size:28px;border-radius:50%}
@@ -250,7 +250,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.29',NEWS='Сповіщення: виправлення після нового APK. Звук у налаштуваннях більше не пише хибну помилку.';
+const KEY='lockin.v1',VER='2.30',NEWS='Ранок: підсвічується крок, який іде зараз.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -367,9 +367,10 @@ function morningCard(){
 const steps=[...p.steps.map(x=>[x.t,x.n,(x.d?x.d+' · ':'')+x.m+' хв',isCal(x)?'cal':'']),[p.leave-5,'Взуватись','5 хвилин до виходу'],[p.leave,'Виходити',(b.walk?'Дорога '+b.walk+' хв':'')+(b.buf?(b.walk?', ще ':'')+b.buf+' хв запасу':'')],[p.bus,goalName(),'']];
  if(todayBus){
 
-  const next=steps.find(x=>x[0]>nm),left=next?next[0]-nm:0;
-  return `<div class="card morning"><div class="mhead"><b>Ранок</b><button class="medit" data-gomorn="1">✎ Змінити</button>${next?`<span>${esc(next[1])} через <b>${left}</b> хв</span>`:'<span>'+esc(goalName())+' — час!</span>'}</div>
-  ${steps.map(x=>`<div class="step ${x[0]<=nm?'past':''} ${next&&x===next?'now':''}"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}${x[3]==='cal'?(day(dkey()).cal?'<small style="color:var(--ok);opacity:1">✓ Зарядку зроблено</small>':'<button data-calz="1" class="okb calb">Зробив зарядку</button>'):''}</span></div>`).join('')}</div>`;
+  const ci=steps.reduce((a,x,i)=>x[0]<=nm?i:a,-1),cur=ci>=0?steps[ci]:null,next=steps[ci+1],left=next?next[0]-nm:0;
+  const head=!cur?`<span>${esc(steps[0][1])} через <b>${left}</b> хв</span>`:next?`<span>Зараз: <span style="color:var(--ink);font-weight:600">${esc(cur[1])}</span> · ще ${left} хв</span>`:'<span>'+esc(goalName())+' — час!</span>';
+  return `<div class="card morning"><div class="mhead"><b>Ранок</b><button class="medit" data-gomorn="1">✎ Змінити</button>${head}</div>
+  ${steps.map((x,i)=>`<div class="step ${i===ci?'cur':'dim'}"><span class="tm">${hm(x[0])}</span><span><b>${x[1]}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}${x[3]==='cal'&&day(dkey()).cal?'<small class="calok">✓ Зарядку зроблено</small>':''}</span></div>`).join('')}</div>`;
  }
  const tm=new Date(now);if(nm>=p.bus)tm.setDate(tm.getDate()+1);
  if(!b.days.includes(tm.getDay()))return '';
@@ -950,8 +951,10 @@ async function notify(title,body){
  if(!('Notification' in window)||Notification.permission!=='granted')return;
  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)reg.showNotification(title,{body,icon:'lockin-192.png',badge:'lockin-192.png',vibrate:[100,50,100]});else new Notification(title,{body})}catch(e){}
 }
+let lastMin=0;
 function tick(){
  const k=dkey();
+ {const mm=Math.floor(Date.now()/60e3);if(mm!==lastMin){const first=!lastMin;lastMin=mm;if(!first&&tab==='today'&&!document.hidden&&document.querySelector('.card.morning')&&!(document.activeElement&&document.activeElement.matches('input,textarea,select'))){const y=scrollY;render();scrollTo(0,y)}}}
  if(S.two&&S.two.k!==k){S.two=null;save();render()}
  if(S.two&&S.two.stage==='run'&&!S.two.paused){if(Date.now()>=S.two.end){S.two.stage='end';S.two.spent+=S.two.mins;if(S.two.id==='study')addSm(S.two.k,S.two.mins*60e3);save();buzz();if(document.hidden)notify(S.two.spent+' хв позаду','Найважче вже зроблено. Продовжиш?');render()}else{const l=twoLeft(),t=$('#twot'),r=$('#tworing');if(t)t.textContent=fmtMS(l);if(r)r.style.setProperty('--a',Math.round(100*(1-l/(S.two.mins*60e3)))+'%')}}
  if(!isApp()&&RP().on){const n2=new Date(),nk='rp'+k;if(n2.getHours()*60+n2.getMinutes()>=toMin(RP().time)&&!S.notified[nk]){S.notified[nk]=1;save();notify('Час звітувати другу','Відкрий Lock-in і натисни «Поділитися днем».')}}
