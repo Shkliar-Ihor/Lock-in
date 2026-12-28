@@ -260,7 +260,7 @@ const QUOTES=[
 ];
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 const MONTHS=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const KEY='lockin.v1',VER='2.35',NEWS='Нотатка дня зберігається сама, поки ти пишеш. Ціль у підсумках — з кнопкою «Зберегти».';
+const KEY='lockin.v1',VER='2.36',NEWS='Виправлено: вкладки завжди відкриваються з головної сторінки.';
 const def={settings:{sleep:'23:30',study:20,train:[1,3,5],taskRemind:60,snd:{master:100,mute:false,cat:{}},bus:{on:true,time:'06:45',walk:10,prep:15,eat:20,cal:10,buf:5,days:[1,2,3,4,5]}},days:{},tasks:[],images:[],timer:null,notified:{}};
 let S;
 try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'));S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);if(!S.mig14){S.mig14=1;if(S.settings.bus.cal===15)S.settings.bus.cal=10;if(S.settings.sleep==='00:30')S.settings.sleep='22:30'}if(!S.mig18){S.mig18=1;if(S.settings.sleep==='22:30')S.settings.sleep='23:30'}S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);(S.tasks||[]).forEach(t=>{if(t.done&&!t.status){t.status='done';t.closed=t.closed||t.created}})}catch(e){S=structuredClone(def)}
@@ -873,7 +873,7 @@ function addTask(){const t=$('#ttext').value.trim();if(!t)return toast('Напи
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='tform')addTask()});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const k=dkey();
- if(b.dataset.tab){opView=null;opEdit=false;setCat=null;if(b.dataset.tab==='gym'){gView='';gSel='none'}if(b.dataset.tab==='tasks'){tView=null;tEdit=null}tab=b.dataset.tab;location.hash=tab;render();scrollTo(0,0);return}
+ if(b.dataset.tab){resetViews(b.dataset.tab);tab=b.dataset.tab;location.hash=tab;render();scrollTo(0,0);return}
  if(b.dataset.arx){const [k,i]=b.dataset.arx.split('|'),A=ARP(),x=A.ar[+i],L=A.arLog[k]||(A.arLog[k]={});L[x.n]=!L[x.n];save();buzz();render();return}
  if(b.dataset.ardel){const A=ARP(),x=A.ar[+b.dataset.ardel];if(confirm('Прибрати «'+x.n+'» з активного відпочинку?')){A.ar.splice(+b.dataset.ardel,1);save();render()}return}
  if(b.id==='aradd'){arNew=true;render();setTimeout(()=>$('#arn')&&$('#arn').focus(),0);return}
@@ -973,6 +973,7 @@ function doImport(t){
  const imgs=S.images;S=Object.assign(structuredClone(def),o);S.settings=Object.assign({},def.settings,S.settings);S.settings.bus=Object.assign({},def.settings.bus,S.settings.bus);S.settings.snd=Object.assign({master:100,mute:false,cat:{}},S.settings.snd);if(!o.images||!o.images.length)S.images=imgs||[];
  save();toast('Відновлено: '+Object.keys(S.days).length+' дн. записів');render();
 }
+function resetViews(t){opView=null;opEdit=false;setCat=null;yrView=null;tpView=null;tpAll=false;tpIcoOpen=false;cSel=null;if(t==='gym'){gView='';gSel='none'}if(t==='tasks'){tView=null;tEdit=null}}
 let jT=0;document.addEventListener('input',e=>{const id=e.target.id;if(tab!=='today'||!['note','bed','wake'].includes(id))return;const d=day(dkey());d[id]=e.target.value;clearTimeout(jT);jT=setTimeout(save,400)});
 document.addEventListener('change',e=>{if(e.target.id==='wrgoal'){wrSaveGoal();const k=$('#wrgok');if(k)k.textContent='✓ Збережено';return}if(e.target.dataset&&e.target.dataset.yrgoal){WR().goal[e.target.dataset.yrgoal]=e.target.value.trim();save();toast('Ціль збережено');return}if(e.target.dataset&&e.target.dataset.rpon){RP().on=e.target.checked;save();render();return}if(e.target.id==='rptime'&&e.target.value){RP().time=e.target.value;save();toast('Збережено');render()}});
 $('#impfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(r.result);r.readAsText(f);e.target.value=''});
@@ -1055,7 +1056,7 @@ function goBack(){
  if(tab==='tasks'&&tEdit){tEdit=null;render();return true}
  if(tab==='tasks'&&tView){tView=null;render();return true}
  if(tab==='gym'&&gView){gView='';render();return true}
- if(tab!=='today'){tab='today';history.replaceState(null,'','#today');render();scrollTo(0,0);return true}
+ if(tab!=='today'){resetViews('today');tab='today';history.replaceState(null,'','#today');render();scrollTo(0,0);return true}
  return false}
 function actModal(kind,t){const o=document.getElementById('actm');o&&o.remove();const d=document.createElement('div');d.id='actm';
  const left=S.tasks.filter(x=>!x.done).length,at=new Date(t.remindAt||Date.now());
@@ -1070,7 +1071,7 @@ document.addEventListener('click',e=>{const m=document.getElementById('actm');if
 (()=>{const L=LN();if(L)L.addListener('localNotificationActionPerformed',e=>{const x=e.notification&&e.notification.extra;if(x&&x.task){const t=S.tasks.find(q=>q.id===x.task);if(t&&!t.done){if(e.actionId==='done'){t.done=true;t.status='done';t.closed=Date.now();save();actModal('done',t)}else if(e.actionId==='snooze'){t.remindAt=Date.now()+30*60e3;t.reminded=0;save();actModal('snooze',t)}else{tab='tasks';tView=t.id;tEdit=null;opView=null;setCat=null}}render();const id=e.notification.id;if(id&&e.actionId!=='tap')L.removeDeliveredNotifications&&L.removeDeliveredNotifications({notifications:[{id}]}).catch(()=>{});return}
  if(x&&x.share){tab='today';opView=null;opEdit=false;setCat=null;render();setTimeout(shareDay,700);return}if(x&&x.two&&e.actionId!=='later'){const k=dkey();if(!day(k)[x.two]&&!(S.two&&S.two.stage==='run')){tab='today';opView=null;opEdit=false;startTwo(x.two,NU().start,false)}}})})();
 (()=>{const C=window.Capacitor,A=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App;if(A){A.addListener('backButton',()=>{if(!goBack())A.minimizeApp()});A.addListener('resume',()=>applyBg())}applyBg()})();
-addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab){tab=t;render()}});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab){resetViews(t);tab=t;render();scrollTo(0,0)}});
 if(!TABS.some(x=>x[0]===tab))tab='today';
 try{const pv=localStorage.getItem('lockin.ver');if(pv!==VER){localStorage.setItem('lockin.ver',VER);if(pv)setTimeout(()=>toast('Оновлено до версії '+VER+': '+NEWS),400)}}catch(e){}
 nativeSchedule();
