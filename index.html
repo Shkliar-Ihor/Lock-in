@@ -281,10 +281,10 @@ function wrStats(Y){
  let best=0,bs=0,be=0,cur=0,cs=0,gap=0,gs=0,ge=0,cg=0,cgs=0,comeback=0;
  keys.forEach((k,i)=>{if(st[i]==='ok'){if(!cur)cs=i;cur++;if(cur>best){best=cur;bs=cs;be=i}if(cg>=1&&i>0)comeback++;cg=0}else{cur=0;if(!cg)cgs=i;cg++;if(cg>gap){gap=cg;gs=cgs;ge=i}}});
  const ids=['cal','train','study','sleep',...CUST().filter(c=>c.days).map(c=>'x_'+c.id)];
- const cnt={},req={};ids.forEach(id=>{cnt[id]=0;req[id]=0});
- keys.forEach(k=>{const d=S.days[k]||{};ids.forEach(id=>{if((id==='sleep'||opOn(id,k)))req[id]++;if(d[id])cnt[id]++})});
+ const cnt={},req={},rd={};ids.forEach(id=>{cnt[id]=0;req[id]=0;rd[id]=0});
+ keys.forEach(k=>{const d=S.days[k]||{};ids.forEach(id=>{const on=id==='sleep'||opOn(id,k);if(on)req[id]++;if(d[id])cnt[id]++;if(on&&d[id])rd[id]++})});
  const act=ids.filter(id=>req[id]>=3);
- const champ=act.slice().sort((a,b)=>cnt[b]-cnt[a])[0]||'study',hard=act.slice().sort((a,b)=>cnt[a]/req[a]-cnt[b]/req[b])[0]||'sleep';
+ const champ=act.slice().sort((a,b)=>cnt[b]-cnt[a])[0]||'study',hard=act.slice().sort((a,b)=>rd[a]/req[a]-rd[b]/req[b])[0]||'sleep';
  let studyMin=0;keys.forEach(k=>{const d=S.days[k]||{};studyMin+=d.study?Math.max(d.sm||0,S.settings.study):(d.sm||0)});
  const L=G().log||{};let trains=0,kg=0,rec=null;keys.forEach(k=>{const e=L[k];if((S.days[k]||{}).train||e&&Object.keys(e).length)trains++;if(e)for(const[ex,sets]of Object.entries(e))for(const[w,r]of sets){kg+=(+w||0)*(+r||0);if(+w&&(!rec||+w>rec.w))rec={ex,w:+w,r:+r}}});
  const mon={};keys.forEach((k,i)=>{if(st[i]==='ok'){const m=+k.slice(5,7)-1;mon[m]=(mon[m]||0)+1}});const bm=Object.keys(mon).sort((a,b)=>mon[b]-mon[a])[0];
@@ -294,7 +294,7 @@ function wrStats(Y){
  const moods=keys.map(k=>(S.days[k]||{}).mood).filter(Boolean).map(Number),mood=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):null;
  const short=keys.length<60;
  const wk=a=>a.filter(x=>x==='ok').length;
- const rate=id=>req[id]?cnt[id]/req[id]:0,N=keys.length,pr=ideal/N;
+ const rate=id=>req[id]?rd[id]/req[id]:0,N=keys.length,pr=ideal/N;
  const tr=[];const P=(sc,v,why)=>tr.push({sc,v,why});
  if(pr>=.6)P(pr*1.2,[['Машина дисципліни','🤖'],['Кіборг режиму','🦾'],['Людина-графік','📏']],`${ideal} ідеальних днів з ${N}`);
  if(rate('cal')>=.6)P(rate('cal'),[['Ранній жайворонок','🐦'],['Повелитель світанку','🌅'],['Будильник у людській подобі','⏰']],`зарядка ${cnt.cal} ${plural(cnt.cal,'раз','рази','разів')}`);
@@ -307,7 +307,7 @@ function wrStats(Y){
  if(!tr.length)P(0,[['Шукач шляху','🧭'],['Новачок з характером','🌱'],['Той, хто почав','🚩']],`${N} ${plural(N,'день','дні','днів')} з Lock-in`);
  tr.sort((a,b)=>b.sc-a.sc);const pick=(t,i)=>{const v=t.v[(Y*7+i*3+N)%t.v.length];return [v[0],v[1],t.why]};
  const type=pick(tr[0],0),extra=tr.slice(1,3).map((t,i)=>pick(t,i+1));
- return {Y,first,keys,st,ideal,half,miss,best,bs:keys[bs],be:keys[be],gap,gs:keys[gs],ge:keys[ge],comeback,champ,hard,cnt,req,studyH:Math.round(studyMin/6)/10,trains,kg:Math.round(kg),rec,bm,bmN:mon[bm]||0,tdone:tdone.length,boss,bossN:boss?fr[boss]:0,avgBed,lateBed,mood,short,w1:wk(st.slice(0,7)),w2:wk(st.slice(-7)),type,extra,
+ return {Y,first,keys,st,ideal,half,miss,best,bs:keys[bs],be:keys[be],gap,gs:keys[gs],ge:keys[ge],comeback,champ,hard,cnt,req,rd,studyH:Math.round(studyMin/6)/10,trains,kg:Math.round(kg),rec,bm,bmN:mon[bm]||0,tdone:tdone.length,boss,bossN:boss?fr[boss]:0,avgBed,lateBed,mood,short,w1:wk(st.slice(0,7)),w2:wk(st.slice(-7)),type,extra,
   anti:gap>=3||(miss/keys.length>=.3&&keys.length>=7)};
 }
 const CHEER_OWN=['Серія обнулилась. Ти — ні.','Пропущений день — це кома, а не крапка.','Найкращі камбеки починаються з поганих тижнів.','Цей рік був чернеткою. Наступний переписуємо начисто.','Ти вже бачив, як виглядає дно. Тепер — як виглядає верх.','Важкі дні не скасовують того, що ти не здався.'];
@@ -327,7 +327,7 @@ function wrSlides(s){const Y=s.Y,out=[],n=(v,c)=>{const t=String(c||v);return `<
  if(s.tdone)out.push(['bg2',`<div class="mid"><div class="eb">Доручення</div>${n(s.tdone)}<h1>${plural(s.tdone,'доручення','доручення','доручень')}<br>виконано</h1><p>${s.boss?`Найчастіше доручав <b style="color:#fff">${esc(s.boss)}</b> — ${s.bossN} ${plural(s.bossN,'раз','рази','разів')}. Передай привіт 😄`:'Сказали — зробив. Так і треба.'}</p></div>`]);
  if(s.avgBed!=null||s.mood)out.push(['bg4',`<div class="mid"><div class="eb" style="color:#2fb39a">Сон і самопочуття</div>${s.avgBed!=null?`<div class="num" style="font-size:120px">${hm(s.avgBed)}</div><h1>твій середній<br>відбій</h1>`:''}${s.mood?`<p>Середнє самопочуття — <b style="color:#fff">${s.mood} з 5</b>.</p>`:''}</div>`]);
  if(s.anti){const lines=[];if(s.gap>=3)lines.push(['😴',s.gap+' '+plural(s.gap,'день','дні','днів')+' поспіль без повної серії',s.gap>1?'з '+fmtD(s.gs)+' по '+fmtD(s.ge):fmtD(s.gs)]);
-  const hr=s.req[s.hard]?Math.round(100*s.cnt[s.hard]/s.req[s.hard]):0;lines.push(['🙈','«'+twoName(s.hard)+'» — найчастіше пропускав','лише '+hr+'% днів']);
+  const hr=s.req[s.hard]?Math.round(100*s.rd[s.hard]/s.req[s.hard]):0;lines.push(['🙈','«'+twoName(s.hard)+'» — найчастіше пропускав','лише '+hr+'% днів']);
   if(s.lateBed!=null&&s.lateBed<6*60)lines.push(['🦉','Найпізніший відбій — '+hm(s.lateBed),'нічний воїн, не інакше']);
   if(s.miss)lines.push(['🫠',s.miss+' '+plural(s.miss,'день','дні','днів')+' — повний нуль','буває навіть у найкращих']);
   out.push(['bg5',`<div class="mid"><div class="eb" style="color:#f5c542">Антирекорди року</div><h1>Не все було<br>гладко 😅</h1>${lines.map(([e,a,b])=>`<div class="anti"><span>${e}</span><div><b>${a}</b><small>${b}</small></div></div>`).join('')}${wrCheer(s)}</div>`])}
@@ -623,7 +623,7 @@ function yearPage(Y){const s=wrStats(Y),T=((S.wr&&S.wr.titles)||{})[Y],g=((S.wr&
  const tile=(v,l,c)=>`<div class="yt"><div class="v" ${c?`style="color:${c}"`:''}>${v}</div><small>${l}</small></div>`;
  const days=[];const f=new Date(Y,0,1);const nd=(Y%4===0)?366:365;for(let i=0;i<nd;i++){const k=ckey(new Date(Y,0,1+i));const j=s.keys.indexOf(k);days.push(j<0?'':s.st[j])}
  const mon=Array.from({length:12},(_,m)=>{let o=0,n=0;s.keys.forEach((k,i)=>{if(+k.slice(5,7)-1===m){n++;if(s.st[i]==='ok')o++}});return {m,o,n}});const mx=Math.max(1,...mon.map(x=>x.o));
- const ops=Object.keys(s.req).filter(id=>s.req[id]>=1).map(id=>({id,c:s.cnt[id],r:s.req[id]}));
+ const ops=Object.keys(s.req).filter(id=>s.req[id]>=1).map(id=>({id,c:s.rd[id],r:s.req[id]}));
  const t=T?T.t:s.type,x=T?(T.x||[]):s.extra;
  return back+`<div class="card ytitle"><div class="we">${t[1]}</div><div><div class="eb">Звання року</div><b>${esc(t[0])}</b><small>${esc(t[2]||'')}</small>${x.length?`<div class="wx">${x.map(e=>`<span>${e[1]} ${esc(e[0])}</span>`).join('')}</div>`:''}</div></div>
  <div class="card"><label for="yrgoal" style="margin-top:0">🎯 Ціль на ${Y+1}</label><input id="yrgoal" data-yrgoal="${Y+1}" maxlength="60" placeholder="Напр.: серія 100 днів" value="${esc(g)}"></div>
